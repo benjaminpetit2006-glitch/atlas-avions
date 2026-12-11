@@ -177,7 +177,7 @@ button.item{background:none;border:0;width:100%;text-align:left;font:inherit}
 <header id="topbar">
   <button id="toggleSide" title="Réduire ou afficher le menu">☰</button>
   <div class="brand"><span class="logo">✈</span><div><b>A320neo</b><small>Atlas technique interactif</small></div></div>
-  <select id="avionSel" aria-label="Choisir l'avion"><option value="a320">Airbus A320neo</option><option value="rafale">Dassault Rafale</option></select>
+  <select id="avionSel" aria-label="Choisir l'avion"><option value="a320">Airbus A320neo</option><option value="rafale">Dassault Rafale</option><option value="a400m">Airbus A400M Atlas</option></select>
   <nav id="modes">
     <button data-mode="composants" class="on">Composants</button>
     <button data-mode="circuits">Circuits</button>
@@ -886,6 +886,225 @@ window.FICHES_RAFALE = {
 
 </script>
 <script>
+// Fiches de l'Airbus A400M Atlas. Une fiche par clé de composant (nom du nœud .glb sans le suffixe _G / _D).
+(function () {
+const F = window.FICHES_A400M = {
+  fuselage: {
+    titre: "Fuselage", groupe: "Cellule", structure: "primaire",
+    materiau: "Alliages d'aluminium pour l'essentiel, avec des pièces en composites",
+    role: "Grande poutre creuse qui abrite la soute, le poste de pilotage et relie la voilure haute aux empennages. Tout est pensé pour charger vite et lourd.",
+    points: [
+      "Aile haute : la voilure passe au-dessus de la soute, ce qui laisse un plancher bas et une soute entièrement dégagée.",
+      "Section presque carrée à l'intérieur, pour embarquer des véhicules et des hélicoptères démontés, jusqu'à des conteneurs de 40 pieds.",
+      "Fuselage pressurisé : l'avion peut transporter des troupes et des blessés en altitude et larguer des parachutistes jusqu'à 38 000 ft.",
+      "L'arrière remonte en pente pour dégager la rampe et la porte cargo sous l'empennage."
+    ],
+    chiffres: [["Longueur", "45,1 m"], ["Envergure", "42,4 m"], ["Hauteur", "14,7 m"], ["Masse max au décollage", "141 t"], ["Charge utile max", "37 t"], ["Équipage", "3 à 4"]]
+  },
+  radome: {
+    titre: "Radôme", groupe: "Cellule", structure: "non travaillante",
+    materiau: "Composite transparent aux ondes radar",
+    role: "Pointe avant qui protège le radar météo et de navigation tout en gardant une forme aérodynamique.",
+    points: ["Peint en noir sur le modèle, comme sur l'avion réel.", "Exposé à la grêle, aux oiseaux et à la foudre : il porte des bandes métalliques qui écoulent le courant de foudre sans gêner le radar."],
+    chiffres: []
+  },
+  karman: {
+    titre: "Carénage de voilure", groupe: "Cellule", structure: "non travaillante",
+    materiau: "Panneaux composites",
+    role: "Bosse sur le dessus du fuselage qui enveloppe la jonction avec l'aile haute. Il lisse l'écoulement et réduit la traînée à cet endroit.",
+    points: ["Sous ce carénage passe le caisson central de voilure, qui traverse le fuselage d'une aile à l'autre.", "Il abrite aussi des canalisations et des équipements de systèmes."],
+    chiffres: []
+  },
+  perche_ravitaillement: {
+    titre: "Perche de ravitaillement", groupe: "Carburant", structure: "équipement",
+    materiau: "Acier et alliages, conduite de carburant intégrée",
+    role: "Permet de recevoir du carburant en vol depuis un ravitailleur, par le système perche et panier.",
+    points: ["Montée au-dessus du poste de pilotage et démontable.", "L'A400M peut aussi devenir ravitailleur : deux nacelles sous les ailes ou un enrouleur central dans la soute déroulent un tuyau terminé par un panier.", "Il ravitaille aussi bien des chasseurs que des hélicoptères, grâce à sa plage de vitesse très large."],
+    chiffres: [["Débit des nacelles de ravitaillement", "jusqu'à 20 kg/s"]]
+  },
+  rampe_cargo: {
+    titre: "Rampe cargo", groupe: "Soutes", structure: "primaire",
+    materiau: "Alliages d'aluminium, plancher renforcé",
+    role: "Grand panneau articulé à l'avant qui s'abaisse jusqu'au sol. Fermée, elle fait partie du fuselage ; ouverte, elle devient le chemin d'accès des véhicules.",
+    points: ["Ouverte au sol, elle forme un plan incliné : les véhicules montent à bord par leurs propres moyens.", "Elle s'ouvre en vol pour larguer du matériel par l'arrière ou faire sauter des parachutistes.", "Le curseur « Rampe et porte cargo » des commandes l'ouvre en même temps que la porte au-dessus d'elle."],
+    chiffres: [["Charge larguée en vol", "jusqu'à 25 t"]]
+  },
+  porte_cargo: {
+    titre: "Porte cargo arrière", groupe: "Soutes", structure: "secondaire",
+    materiau: "Alliages d'aluminium",
+    role: "Panneau situé au-dessus de la rampe, sous l'empennage. Il se relève vers le haut pour dégager toute la hauteur de l'ouverture arrière.",
+    points: ["Rampe et porte ensemble libèrent une ouverture de pleine section : c'est ce qui permet d'embarquer des charges hautes.", "Comme le fuselage est pressurisé, porte et rampe doivent être étanches et verrouillées très solidement."],
+    chiffres: [["Section utile de la soute", "4 m × 4 m"]]
+  },
+  carenage_train: {
+    titre: "Carénage de train", groupe: "Atterrisseurs", structure: "secondaire",
+    materiau: "Panneaux composites et métalliques",
+    role: "Excroissance de chaque côté du fuselage bas qui accueille le train principal une fois rentré. On l'appelle souvent « sponson ».",
+    points: ["Loger le train à l'extérieur du fuselage laisse la soute entièrement libre, sans puits de train qui empiéterait sur le plancher.", "Les trappes du dessous s'ouvrent pour laisser descendre les trois jambes de chaque côté."],
+    chiffres: []
+  },
+  aile: {
+    titre: "Aile", groupe: "Voilure", structure: "primaire",
+    materiau: "Composite à fibres de carbone pour l'essentiel : longerons et revêtements",
+    role: "Produit la portance, porte les quatre moteurs et contient tout le carburant interne dans ses caissons.",
+    points: [
+      "Aile haute, montée au-dessus du fuselage : les hélices restent loin du sol, à l'abri des pierres projetées sur une piste sommaire.",
+      "Une des premières ailes de cette taille construites en composite carbone, pour gagner de la masse et mieux résister à la corrosion et à la fatigue.",
+      "Chaque aile contient environ la moitié du carburant interne, ce qui soulage les efforts de flexion en vol.",
+      "Les petits carénages sous le bord de fuite cachent les rails sur lesquels glissent les volets."
+    ],
+    chiffres: [["Envergure", "42,4 m"], ["Surface", "≈ 225 m²"], ["Masse de l'aile", "≈ 6,5 t"]]
+  },
+  volet: {
+    titre: "Volet", groupe: "Voilure", structure: "secondaire",
+    materiau: "Composite",
+    role: "Surface du bord de fuite qui recule et s'abaisse pour augmenter la portance à basse vitesse, au décollage et à l'atterrissage.",
+    points: ["Associé au souffle des hélices sur l'aile, il permet à l'A400M de décoller et d'atterrir court.", "Le curseur « Volets » des commandes le braque (valeurs indicatives sur le modèle)."],
+    chiffres: [["Distance d'atterrissage tactique", "770 m"]]
+  },
+  aileron: {
+    titre: "Aileron", groupe: "Voilure", structure: "secondaire",
+    materiau: "Composite",
+    role: "Gouverne de roulis placée en bout d'aile : l'un monte quand l'autre descend, ce qui incline l'avion.",
+    points: ["Commandé par des vérins hydrauliques sur ordre des calculateurs de commandes de vol électriques.", "L'A400M est piloté au mini-manche, comme les Airbus de ligne."],
+    chiffres: []
+  },
+  derive: {
+    titre: "Dérive", groupe: "Empennages", structure: "primaire",
+    materiau: "Composite",
+    role: "Grande surface verticale qui assure la stabilité en lacet, c'est-à-dire qu'elle empêche le nez de partir à gauche ou à droite.",
+    points: ["Très haute, car elle doit compenser la poussée dissymétrique si un moteur extérieur tombe en panne à basse vitesse.", "Elle porte le plan horizontal à son sommet : c'est un empennage en T, qui dégage l'arrière pour la rampe et le souffle des hélices."],
+    chiffres: [["Hauteur de l'avion", "14,7 m"]]
+  },
+  gouverne_direction: {
+    titre: "Gouverne de direction", groupe: "Empennages", structure: "secondaire",
+    materiau: "Composite",
+    role: "Partie mobile de la dérive, actionnée par le palonnier, qui fait tourner l'avion en lacet.",
+    points: ["Essentielle en cas de panne moteur pour garder l'avion droit.", "Utilisée aussi pour corriger le vent de travers à l'atterrissage."],
+    chiffres: []
+  },
+  plan_horizontal: {
+    titre: "Plan horizontal", groupe: "Empennages", structure: "primaire",
+    materiau: "Composite",
+    role: "Stabilisateur placé en haut de la dérive. Il assure l'équilibre et la stabilité en tangage.",
+    points: ["Monté en T, il reste hors du souffle des hélices et du sillage de l'aile.", "Il équilibre l'avion selon le centrage, qui varie beaucoup avec le chargement de la soute."],
+    chiffres: []
+  },
+  gouverne_profondeur: {
+    titre: "Gouverne de profondeur", groupe: "Empennages", structure: "secondaire",
+    materiau: "Composite",
+    role: "Partie mobile du plan horizontal, commandée en tangage par le mini-manche pour cabrer ou piquer.",
+    points: ["Les calculateurs de vol limitent son braquage pour protéger le domaine de vol.", "Le curseur « Tangage » des commandes l'anime."],
+    chiffres: []
+  },
+  moteur_int: {
+    titre: "Nacelle intérieure (moteurs 2 et 3)", groupe: "Propulsion", structure: "secondaire",
+    materiau: "Capots composites et métalliques, entrée d'air annulaire",
+    role: "Carénage qui enveloppe un turbopropulseur TP400-D6, ses équipements et son entrée d'air, et le fixe sous l'aile.",
+    points: ["Les moteurs sont numérotés de 1 à 4 de gauche à droite : les nacelles intérieures portent les moteurs 2 et 3.", "L'entrée d'air se trouve juste derrière l'hélice, sous le cône.", "Le curseur « Opacité des ailes et empennages » rend aussi la nacelle transparente, pour voir le moteur dedans."],
+    chiffres: [["Puissance par moteur", "≈ 8 200 kW (11 000 ch)"]]
+  },
+  moteur_ext: {
+    titre: "Nacelle extérieure (moteurs 1 et 4)", groupe: "Propulsion", structure: "secondaire",
+    materiau: "Capots composites et métalliques, entrée d'air annulaire",
+    role: "Carénage du turbopropulseur extérieur, identique à la nacelle intérieure. Elle est un peu plus basse et plus en arrière, en suivant la forme de l'aile.",
+    points: ["Le moteur 1 est à l'extrême gauche, le moteur 4 à l'extrême droite.", "Une panne d'un moteur extérieur crée la plus forte dissymétrie de poussée : c'est ce cas qui dimensionne la dérive."],
+    chiffres: [["Puissance par moteur", "≈ 8 200 kW (11 000 ch)"]]
+  },
+  helice_int: {
+    titre: "Hélice intérieure", groupe: "Propulsion", structure: "équipement",
+    materiau: "Pales à longeron en carbone dans une coque composite, revêtement polyuréthane",
+    role: "Hélice à huit pales à pas variable qui transforme la puissance du moteur en traction.",
+    points: [
+      "Les deux hélices d'une même aile tournent en sens opposés : les pales descendent toutes entre les deux moteurs (« down between engines »).",
+      "Les effets de couple et de souffle des hélices se compensent d'un côté à l'autre : l'avion est plus symétrique à piloter.",
+      "Pas réversible : en inversant le pas, l'hélice freine l'avion à l'atterrissage et lui permet même de reculer au sol.",
+      "Pale en drapeau en cas de panne : elle se met dans le lit du vent pour ne plus freiner."
+    ],
+    chiffres: [["Constructeur", "Ratier-Figeac"], ["Diamètre", "5,33 m"], ["Pales", "8"], ["Masse", "≈ 683 kg"]]
+  },
+  helice_ext: {
+    titre: "Hélice extérieure", groupe: "Propulsion", structure: "équipement",
+    materiau: "Pales à longeron en carbone dans une coque composite, revêtement polyuréthane",
+    role: "Même hélice que la position intérieure, mais elle tourne dans l'autre sens.",
+    points: ["Pour obtenir ce sens inverse avec le même moteur, le réducteur des moteurs concernés comporte un pignon supplémentaire.", "Active « Hélices en rotation » dans les commandes pour voir les sens de rotation (vitesse fortement ralentie)."],
+    chiffres: [["Diamètre", "5,33 m"], ["Pales", "8"]]
+  },
+  train_avant: {
+    titre: "Train avant", groupe: "Atterrisseurs", structure: "primaire",
+    materiau: "Titane pour les pièces de structure",
+    role: "Jambe orientable à deux roues qui porte l'avant de l'avion et sert à le diriger au sol.",
+    points: ["Conçu pour les pistes sommaires : terre, sable, herbe, neige.", "Conçu et soutenu par Safran Landing Systems."],
+    chiffres: [["Roues", "2"], ["Hauteur", "≈ 2,3 m"]]
+  },
+  train_principal: {
+    titre: "Train principal", groupe: "Atterrisseurs", structure: "primaire",
+    materiau: "Titane pour les pièces de structure",
+    role: "Trois jambes indépendantes de chaque côté, chacune à deux roues. Elles répartissent la masse pour se poser sur un sol peu porteur.",
+    points: [
+      "12 roues au total sur le train principal, 14 avec le train avant.",
+      "Train « agenouillable » : l'avion s'abaisse pour mettre le plancher de soute plus près du sol et faciliter le chargement.",
+      "Grâce à lui, l'A400M peut se poser avec 37 t de charge sur une piste de moins de 750 m."
+    ],
+    chiffres: [["Roues par côté", "6"], ["Longueur d'un train", "≈ 6 m"], ["Constructeur", "Safran Landing Systems"]]
+  },
+  int_moteur_int: {
+    titre: "Turbopropulseur TP400-D6 (moteurs 2 et 3)", groupe: "Propulsion", structure: "équipement",
+    materiau: "Alliages de titane et de nickel, superalliages dans les parties chaudes",
+    role: "Turbine à gaz qui entraîne l'hélice par un réducteur. Il est présenté comme le turbopropulseur le plus puissant construit en Occident.",
+    points: [
+      "Trois arbres : un compresseur intermédiaire à 5 étages et un compresseur haute pression à 6 étages forment le générateur de gaz, puis une turbine libre à 3 étages entraîne l'hélice.",
+      "Le réducteur (en gris, en tête) est décalé : l'axe de l'hélice est plus haut que celui du moteur, d'où le cœur placé un peu plus bas sur le modèle.",
+      "Il réduit la vitesse d'environ 9,5 fois, car la turbine tourne bien trop vite pour une hélice de 5,33 m.",
+      "L'air entre par un conduit placé sous le cône d'hélice, qui remonte vers le compresseur.", "Construit par le consortium Europrop International (Rolls-Royce, Safran, MTU, ITP)."
+    ],
+    chiffres: [["Puissance", "≈ 8 200 kW (11 000 ch)"], ["Longueur", "4,18 m"], ["Masse à sec", "≈ 1,94 t"], ["Taux de compression", "25"]]
+  },
+  int_reservoir_interieur: {
+    titre: "Réservoir d'aile intérieur", groupe: "Carburant", structure: "primaire",
+    materiau: "Caisson d'aile étanche (réservoir intégral)",
+    role: "Partie intérieure du caisson d'aile, entre les longerons, transformée en réservoir.",
+    points: ["Pas de réservoir séparé : c'est la structure de l'aile elle-même, rendue étanche, qui contient le carburant.", "Le carburant remplit les baies entre les nervures (en gris) et les longerons avant et arrière (en noir).", "Découpage et volumes indicatifs sur le modèle."],
+    chiffres: [["Carburant interne total", "≈ 50,5 t"]]
+  },
+  int_reservoir_exterieur: {
+    titre: "Réservoir d'aile extérieur", groupe: "Carburant", structure: "primaire",
+    materiau: "Caisson d'aile étanche (réservoir intégral)",
+    role: "Réservoir de la partie extérieure du caisson d'aile, jusque vers le saumon.",
+    points: ["Garder du carburant en bout d'aile soulage la flexion de l'aile en vol (le poids s'oppose à la portance).", "Découpage et volumes indicatifs sur le modèle."],
+    chiffres: [["Par aile", "≈ 25 t (la moitié du total)"]]
+  },
+  int_poste_pilotage: {
+    titre: "Poste de pilotage", groupe: "Aménagements", structure: "équipement",
+    materiau: "Écrans à cristaux liquides, mini-manches, collimateurs tête haute",
+    role: "Poste de deux pilotes, avec un siège pour un troisième membre d'équipage. Il reprend la logique des cockpits d'Airbus de ligne.",
+    points: [
+      "Commandes de vol électriques avec mini-manches latéraux et protections du domaine de vol.",
+      "Collimateur tête haute, qui peut afficher l'image d'une caméra infrarouge pour voir de nuit ou par mauvaise visibilité.",
+      "Quatre manettes de puissance, une par moteur, sur le pylône central entre les pilotes.", "Conçu pour le vol tactique à basse hauteur, jusqu'à 150 ft du sol."
+    ],
+    chiffres: [["Équipage", "2 pilotes + 1 à 2"]]
+  },
+  int_plancher_cargo: {
+    titre: "Plancher de soute", groupe: "Soutes", structure: "primaire",
+    materiau: "Panneaux renforcés, rails de roulement et points d'arrimage",
+    role: "Plancher de la soute, équipé de rails et de rouleaux pour faire glisser les palettes et d'anneaux pour arrimer les véhicules.",
+    points: ["Quatre chemins de rouleaux et deux rails latéraux à verrous guident et bloquent les palettes. La soute mesure 17,71 m de long hors rampe, 4,00 m de large et 3,85 m de haut (4,00 m derrière l'aile).", "Volume utile d'environ 340 m³."],
+    chiffres: [["Longueur", "17,71 m"], ["Largeur", "4,00 m"], ["Hauteur", "3,85 à 4,00 m"], ["Volume", "≈ 340 m³"]]
+  },
+  int_palettes: {
+    titre: "Chargement sur palettes", groupe: "Soutes", structure: "équipement",
+    materiau: "Palettes métalliques standard, filets d'arrimage",
+    role: "Exemple de chargement : des palettes standard en aluminium, chargées de caisses et tenues par un filet de sangles.",
+    points: ["L'A400M emporte jusqu'à 9 palettes avec 54 soldats, ou des véhicules, ou un conteneur de 40 pieds.", "En configuration troupes : jusqu'à 116 parachutistes. En évacuation sanitaire : jusqu'à 66 civières.", "Le modèle montre 7 palettes dans la soute (disposition indicative)."],
+    chiffres: [["Palettes max", "9"], ["Parachutistes", "116"], ["Charge utile max", "37 t"]]
+  }
+};
+F.int_moteur_ext = Object.assign({}, F.int_moteur_int, { titre: "Turbopropulseur TP400-D6 (moteurs 1 et 4)",
+  role: "Même moteur qu'en position intérieure. Seul son réducteur diffère selon le sens de rotation voulu pour l'hélice." });
+})();
+</script>
+<script>
 // Registre des avions du site : chaque appareil = un modèle .glb, ses fiches et ses réglages de vue.
 // Pour ajouter un avion : un bloc ici, un fichier de fiches, un .glb, et une ligne dans le sélecteur de index.html.
 (function () {
@@ -916,6 +1135,17 @@ window.FICHES_RAFALE = {
       ctlNote: "Commandes simplifiées : les élevons braquent ensemble en tangage et en sens opposé en roulis, les canards accompagnent le tangage. Sur le vrai Rafale, c'est le calculateur des commandes de vol électriques qui dose chaque gouverne. Le train est représenté rentré.",
       credits: `<p>Modèle 3D extérieur : « Dassault Rafale », par andertan, publié sur Sketchfab sous licence Creative Commons Attribution. Le modèle a été remis à l'échelle (15,27 m), découpé en composants et complété de composants internes modélisés pour ce site.</p>
    <p class="sub">L'aile du modèle source a été étirée en envergure pour retrouver les 10,90 m réels ; sa surface reste un peu inférieure à la valeur officielle (≈ 40 m² contre 45,7 m²). Les réservoirs ont été dimensionnés pour totaliser environ 4,8 t de carburant. Les positions internes restent indicatives : l'aménagement d'un avion militaire n'est que partiellement public. Le mode En vol repose sur un modèle physique simplifié.</p>`
+    },
+    a400m: {
+      id: 'a400m', nom: 'A400M Atlas', sous: 'Avion de transport militaire', titre: 'A400M interactif',
+      glb: 'a400m.glb', embed: 'A400M_GLB', paint: 0x7a838e, fiches: window.FICHES_A400M, cx: 22.7, explodeK: 1.15,
+      views: { iso: { t: [22.7, 5, 0], p: [64, 37, 60] }, dessus: { t: [22.7, 0, 0], p: [22.7, 82, 0.01] }, cote: { t: [22.7, 6, 0], p: [22.7, 7, 74] }, face: { t: [22.7, 6, 0], p: [-42, 8, 0.01] } },
+      clip: { longi: [-21.5, 21.5], trans: [0, 45.5], horiz: [0, 15] }, clip0: { longi: 0, trans: 15, horiz: 3.5 },
+      modes: ['composants'],
+      liveryLabel: 'Peinture réelle (Royal Air Force)', ctlTitle: 'Commandes de vol, volets et rampe',
+      ctlNote: "Débattements indicatifs. Les hélices tournent ici très lentement pour que l'on voie leur sens : sur une même aile, elles tournent en sens opposés et leurs pales descendent entre les deux moteurs. La rampe s'abaisse vers le sol pendant que la porte cargo se relève.",
+      credits: `<p>Modèle 3D extérieur : « Airbus A400M Atlas — ZM403 », par mgg8, publié sur Sketchfab dans le domaine public (CC0 1.0), avec la collection <a href="https://airmuseums.co.uk/hangar/airbus-a400m-atlas" target="_blank" rel="noopener" style="color:var(--acc)">Aviation Gazetteer</a>. Le modèle a été vérifié contre les cotes officielles (envergure 42,4 m, longueur 45,1 m, hauteur 14,7 m), allégé, découpé en composants (radôme, rampe et porte cargo découpés dans la peau) et complété de composants internes modélisés pour ce site.</p>
+   <p class="sub">D'après son auteur, le modèle source est une interprétation visuelle réalisée avec l'aide d'une IA à partir de cotes, de plans et de photos publiés : certains détails sont approximatifs. Les réservoirs, le poste de pilotage, le plancher et les palettes sont simplifiés et leurs positions indicatives. Les marquages sont ceux de l'avion ZM403 de la Royal Air Force.</p>`
     }
   };
   const q = new URLSearchParams(location.search).get('avion');
@@ -2850,12 +3080,14 @@ tg.onclick = toggleSide;
 const closeDrawer = () => { if (isPhone()) document.body.classList.add('collapsed'); };
 if (matchMedia('(pointer: coarse)').matches) $('#hint').textContent = '1 doigt : tourner · 2 doigts : zoom et déplacement · Touche une pièce pour sa fiche';
 
-const SKIN_FUS = ['fuselage', 'radome', 'karman', 'cone_arriere'];
-const SKIN_WING = ['aile_G', 'aile_D', 'plan_horizontal', 'derive', 'sharklet_G', 'sharklet_D', 'canard_G', 'canard_D'];
-const PAINTED = /^(fuselage|radome|karman|cone_arriere|derive|gouverne_|plan_horizontal|aile_|becs_|volets_|ailerons_|spoilers_|sharklet_|canard_|elevon_)/;
-const KEEP_MAT = /glass|translucent|black|charcoal|dimgray|tire|gold|lime|strobe|landinglight|firebrick/i;
+const SKIN_FUS = ['fuselage', 'radome', 'karman', 'cone_arriere', 'rampe_cargo', 'porte_cargo'];
+const SKIN_WING = ['aile_G', 'aile_D', 'plan_horizontal', 'derive', 'sharklet_G', 'sharklet_D', 'canard_G', 'canard_D', 'moteur_int_G', 'moteur_int_D', 'moteur_ext_G', 'moteur_ext_D'];
+const PAINTED = /^(fuselage|radome|karman|cone_arriere|derive|gouverne_|plan_horizontal|aile_|becs_|volets_|ailerons_|spoilers_|sharklet_|canard_|elevon_|volet_|aileron_|carenage_|rampe_|porte_cargo|moteur_(int|ext)_)/;
+const KEEP_MAT = /Palette|glass|translucent|black|charcoal|dimgray|tire|gold|lime|strobe|landinglight|firebrick/i;
 const SYS_COLOR = { Carburant: 0xff9f1a, Soutes: 0x6f8fc4, Atterrisseurs: 0x9aa4b2, Systèmes: 0x35d48a, Armement: 0xff5d6c, Électrique: 0xffd84a, Air: 0x3fd0ff, Oxygène: 0x8cff6b, Eau: 0x4c8dff, Aménagements: 0x5468b8, Cellule: 0xb9c4d6 };
 const EXP = [
+  [/^helice_/, [-2.4, -0.4, 4.4]], [/^moteur_(int|ext)_/, [-1, -1.6, 4.4]], [/^carenage_train_/, [0, -1.4, 2.2]], [/^rampe_cargo$/, [1.5, -2.6, 0]], [/^porte_cargo$/, [3, -1, 0]],
+  [/^volet_/, [1.4, 0.6, 3.5]], [/^aileron_/, [1.2, 1, 4.5]], [/^int_plancher_cargo$/, [0, -0.8, 0]], [/^int_palettes$/, [0, 1.2, 0]],
   [/^canard_/, [-1.5, 1.5, 3]], [/^elevon_/, [1.5, 0.6, 3.8]], [/^missile_/, [0, 0.5, 6.5]], [/^verriere$/, [0, 3.2, 0]], [/^perche_/, [-2.5, 2.5, -1]], [/^tuyeres$/, [3, 0, 0]],
   [/^int_moteur_/, [1.5, -1.6, 2.6]], [/^int_conduit_air_/, [0, -1.2, 3]], [/^int_radar/, [-3, 0, 0]], [/^int_reservoir_aile_/, [0, -0.6, 3.5]], [/^int_reservoir_fuselage$/, [0, 2.4, 0]],
   [/^int_canon/, [0, 0.4, -3.2]], [/^int_train_/, [0, -2.6, 1]], [/^int_poste_pilotage$/, [0, 2.6, 0]],
@@ -2872,7 +3104,7 @@ function explodeOff(name) { const sd = /_G(_\d+)?$/.test(name) ? 1 : /_D(_\d+)?$
 const parts = {}, pickables = [];
 const keyOf = n => n.replace(/_(G|D)(_\d+)?$/, '');
 const state = { opFus: 0.22, opWing: 0.5, showInt: true, sysCol: false, livery: false, xray: true, mode: 'composants', hover: null, sel: null, dim: null, noTip: false,
-  engine: 'leap', explode: 0, clip: { axis: 'aucun', pos: 0, int: true }, ctl: { roll: 0, pitch: 0, yaw: 0, sb: 0, conf: 0, gear: 0 } };
+  engine: 'leap', explode: 0, clip: { axis: 'aucun', pos: 0, int: true }, ctl: { roll: 0, pitch: 0, yaw: 0, sb: 0, conf: 0, gear: 0, ramp: 0, spin: 1 } };
 const ATT = { on: false, q: new THREE.Quaternion(), c: new THREE.Vector3(), off: new THREE.Vector3() };
 const clipPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
 
@@ -3003,6 +3235,7 @@ function prepAnims() {
   for (const n in parts) { const h = parts[n].hingeData; if (h) parts[n].anim = { P: h.P, u: h.u, slide: h.slide, max: h.max, kind: h.type, ang: 0, t: new THREE.Vector3(), sgn: 1 }; }
   for (const n of ['elevon_int_G', 'elevon_int_D', 'elevon_ext_G', 'elevon_ext_D', 'canard_G', 'canard_D']) def(n, 'z', true, 'surf');
   def('gouverne_direction', 'y', true, 'rudder'); def('gouverne_profondeur_G', 'z', true, 'surf'); def('gouverne_profondeur_D', 'z', true, 'surf');
+  if (AV.id === 'a400m') { for (const n of ['aileron_G', 'aileron_D', 'volet_G', 'volet_D', 'rampe_cargo']) def(n, 'z', true, 'surf'); def('porte_cargo', 'z', false, 'surf'); }
   const g = parts.train_avant; if (g) g.anim = { P: g.center.clone(), u: new THREE.Vector3(1, 0, 0), kind: 'gear', ang: 0, t: new THREE.Vector3(), sgn: 1 };
   for (const s of ['G', 'D']) { const m = parts['train_principal_' + s]; if (!m) continue;
     const V = worldVerts(m); let ymax = -Infinity; for (const v of V) ymax = Math.max(ymax, v.y);
@@ -3011,6 +3244,9 @@ function prepAnims() {
     const c = m.center.clone().sub(P0).applyAxisAngle(m.anim.u, 0.1).add(P0); m.anim.sgn = Math.abs(c.z) < Math.abs(m.center.z) ? 1 : -1; }
 }
 const CONF = [[0, 0], [18, 10], [22, 15], [22, 20], [27, 40]];
+const VOLETS_A400M = [0, 12, 25, 38];   // braquages indicatifs
+const PROP_DIR = { helice_ext_G: -1, helice_int_G: 1, helice_int_D: -1, helice_ext_D: 1 };   // pales qui descendent entre les moteurs
+const _qp = new THREE.Quaternion(), _ax = new THREE.Vector3(1, 0, 0); let propAng = 0;
 function applyControls() {
   const c = state.ctl, set = (n, deg, t) => { const p = parts[n]; if (p?.anim) { p.anim.ang = deg * Math.PI / 180; p.anim.t.copy(t || new THREE.Vector3()); } };
   const [sl, fl] = CONF[c.conf];
@@ -3023,6 +3259,8 @@ function applyControls() {
     a.ang = deg * Math.PI / 180; a.t.copy(a.slide).multiplyScalar(Math.max(0, deg) / a.max); }
   const el = c.pitch > 0 ? -30 * c.pitch : -17 * c.pitch; set('gouverne_profondeur_G', el); set('gouverne_profondeur_D', el); set('gouverne_direction', -25 * c.yaw);
   if (AV.id === 'rafale') { const ro = 18 * c.roll; for (const s of ['int', 'ext']) { set('elevon_' + s + '_G', el * 0.8 + ro); set('elevon_' + s + '_D', el * 0.8 - ro); } set('canard_G', -0.6 * el); set('canard_D', -0.6 * el); }
+  if (AV.id === 'a400m') { set('aileron_G', 25 * c.roll); set('aileron_D', -25 * c.roll); const fl = VOLETS_A400M[c.conf] ?? 0; set('volet_G', fl); set('volet_D', fl);
+    set('rampe_cargo', 31 * c.ramp); set('porte_cargo', -24 * c.ramp); }
   set('train_avant', 0, new THREE.Vector3(0, 1.2 * c.gear, 0));
   for (const s of ['G', 'D']) set('train_principal_' + s, 90 * c.gear, new THREE.Vector3(0, -0.6 * c.gear, 0));
   applyLook();
@@ -3145,6 +3383,7 @@ modes.composants = {
       <h2>Vue éclatée</h2><input id="explode" class="slider" type="range" min="0" max="1" step="0.01" value="${state.explode}" aria-label="Vue éclatée">
       <h2>${AV.ctlTitle}</h2>
       ${cs('roll', 'Roulis (manche)', -1, 1, .02, pct(c.roll))}${cs('pitch', 'Tangage (manche)', -1, 1, .02, pct(c.pitch))}${cs('yaw', 'Palonnier', -1, 1, .02, pct(c.yaw))}
+      ${AV.id === 'a400m' ? cs('conf', 'Volets', 0, 3, 1, VOLETS_A400M[c.conf] + '°') + cs('ramp', 'Rampe et porte cargo', 0, 1, .01, c.ramp > .98 ? 'ouvertes' : c.ramp < .02 ? 'fermées' : pct(c.ramp)) + `<label class="switch"><input id="spin" type="checkbox" ${c.spin ? 'checked' : ''}> Hélices en rotation</label>` : ''}
       ${AV.id === 'a320' ? cs('sb', 'Aérofreins', 0, 1, .02, pct(c.sb)) + cs('conf', 'Becs / volets', 0, 4, 1, confTxt()) + cs('gear', 'Train', 0, 1, .01, c.gear > .5 ? 'rentré' : 'sorti') : ''}
       <button class="btn" id="ctlReset" style="margin-top:6px">Remettre au neutre</button>
       <div class="foot">${AV.ctlNote}</div>
@@ -3167,8 +3406,10 @@ modes.composants = {
     $('#explode').oninput = e => { state.explode = +e.target.value; applyLook(); };
     side.querySelectorAll('input[data-c]').forEach(i => i.oninput = () => { c[i.dataset.c] = +i.value;
       $('#v_roll').textContent = pct(c.roll); $('#v_pitch').textContent = pct(c.pitch); $('#v_yaw').textContent = pct(c.yaw); if ($('#v_sb')) $('#v_sb').textContent = pct(c.sb);
-      if ($('#v_conf')) { $('#v_conf').textContent = confTxt(); $('#v_gear').textContent = c.gear > .5 ? 'rentré' : 'sorti'; } applyControls(); });
-    $('#ctlReset').onclick = () => { Object.assign(c, { roll: 0, pitch: 0, yaw: 0, sb: 0, conf: 0, gear: 0 }); applyControls(); modes.composants.enter(); };
+      if ($('#v_conf')) $('#v_conf').textContent = AV.id === 'a400m' ? VOLETS_A400M[c.conf] + '°' : confTxt(); if ($('#v_gear')) $('#v_gear').textContent = c.gear > .5 ? 'rentré' : 'sorti';
+      if ($('#v_ramp')) $('#v_ramp').textContent = c.ramp > .98 ? 'ouvertes' : c.ramp < .02 ? 'fermées' : pct(c.ramp); applyControls(); });
+    if ($('#spin')) $('#spin').onchange = e => { c.spin = e.target.checked ? 1 : 0; };
+    $('#ctlReset').onclick = () => { Object.assign(c, { roll: 0, pitch: 0, yaw: 0, sb: 0, conf: 0, gear: 0, ramp: 0 }); applyControls(); modes.composants.enter(); };
     side.querySelectorAll('.item').forEach(el => el.onclick = () => { selectPart(el.dataset.part, true); closeDrawer(); });
     $('#credits').onclick = e => { e.preventDefault(); showCredits(); closeDrawer(); };
     const keys = [...new Set(Object.keys(parts).filter(n => parts[n].fiche).map(n => parts[n].key))];
@@ -3220,6 +3461,8 @@ function loop(t) {
     controls.target.lerpVectors(fly.a, fly.b, e); camera.position.lerpVectors(fly.pa, fly.pb, e); if (k >= 1) fly = null; }
   controls.update();
   for (const n in parts) { const p = parts[n]; if (Math.abs(p.scale - p.scaleT) > 1e-4) { p.scale += (p.scaleT - p.scale) * Math.min(1, dt * 12); p.pivot.scale.setScalar(p.scale); } placePart(p); }
+  if (AV.id === 'a400m') { if (state.ctl.spin && !RM) propAng += dt * 2 * Math.PI * 0.6;
+    for (const n in PROP_DIR) { const p = parts[n]; if (p) p.pivot.quaternion.multiply(_qp.setFromAxisAngle(_ax, PROP_DIR[n] * propAng)); } }
   if (mouseIn && t - lastPick > 40 && !fly) { lastPick = t; setHover(pick()); }
   modes[state.mode].tick?.(dt, t); window.__app.engineTick?.(dt);
   if (useOutline()) composer.render(); else renderer.render(scene, camera);

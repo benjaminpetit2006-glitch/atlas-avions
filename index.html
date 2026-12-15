@@ -177,7 +177,7 @@ button.item{background:none;border:0;width:100%;text-align:left;font:inherit}
 <header id="topbar">
   <button id="toggleSide" title="Réduire ou afficher le menu">☰</button>
   <div class="brand"><span class="logo">✈</span><div><b>A320neo</b><small>Atlas technique interactif</small></div></div>
-  <select id="avionSel" aria-label="Choisir l'avion"><option value="a320">Airbus A320neo</option><option value="rafale">Dassault Rafale</option><option value="a400m">Airbus A400M Atlas</option></select>
+  <select id="avionSel" aria-label="Choisir l'avion"><option value="a320">Airbus A320neo</option><option value="rafale">Dassault Rafale</option><option value="a400m">Airbus A400M Atlas</option><option value="a350">Airbus A350-900</option></select>
   <nav id="modes">
     <button data-mode="composants" class="on">Composants</button>
     <button data-mode="circuits">Circuits</button>
@@ -1105,8 +1105,461 @@ F.int_moteur_ext = Object.assign({}, F.int_moteur_int, { titre: "Turbopropulseur
 })();
 </script>
 <script>
+// Fiches de l'Airbus A350-900. Une fiche par clé de composant (nom du nœud .glb sans le suffixe _G / _D ni le numéro).
+// Repère avion : x vers l'arrière depuis le nez (m), y vers la droite, z vers le haut (sol = 0, train sorti).
+// Chiffres : Airbus (fiche A350 Family Facts and Figures), certificat de type du Trent XWB, publications ICAS sur la voilure.
+(function () {
+const F = window.FICHES_A350 = {
+  fuselage: {
+    titre: "Fuselage", groupe: "Cellule", structure: "primaire",
+    materiau: "Panneaux en composite à fibres de carbone (CFRP) sur cadres composites, avec un treillis métallique contre la foudre",
+    role: "Porte la cabine pressurisée, les soutes et relie la voilure aux empennages. Sur l'A350, la peau n'est plus en aluminium : chaque tronçon est fait de grands panneaux en carbone assemblés sur des cadres.",
+    points: [
+      "Environ 53 % de la masse de la cellule est en composites, contre moins de 15 % sur un A320 classique.",
+      "Le carbone ne se corrode pas et supporte mieux la fatigue : on peut pressuriser davantage. L'altitude cabine reste à 6 000 ft environ, au lieu de 8 000 ft.",
+      "Le carbone conduit mal le courant : un fin grillage métallique dans la peau évacue la foudre et sert de retour de masse électrique.",
+      "Section légèrement ovale, de largeur constante de la porte 1 à la porte 4."
+    ],
+    chiffres: [["Longueur hors tout", "66,80 m"], ["Largeur du fuselage", "5,96 m"], ["Largeur cabine aux accoudoirs", "5,61 m"], ["Portes passagers", "8 (4 par côté)"]]
+  },
+  radome: {
+    titre: "Radôme", groupe: "Cellule", structure: "non travaillante",
+    materiau: "Composite à fibres de verre ou de quartz, transparent aux ondes radar",
+    role: "Pointe avant qui abrite l'antenne du radar météo en gardant une forme aérodynamique.",
+    points: ["Pas de carbone ni de métal ici : ils bloqueraient les ondes du radar.", "Des bandes parafoudre collées sur la surface guident la foudre vers la structure.", "Sur ce modèle, le radôme a été découpé dans la peau du nez."],
+    chiffres: [["Contenu", "Radar météo, antennes d'atterrissage"]]
+  },
+  poste_pilotage: {
+    titre: "Pare-brise", groupe: "Cellule", structure: "primaire",
+    materiau: "Vitrages feuilletés chauffés (verre et couches plastiques)",
+    role: "Six vitres qui donnent la visibilité à l'équipage. Elles font partie de la coque pressurisée et sont dimensionnées au choc aviaire.",
+    points: ["Le contour noir autour des vitres, typique de l'A350, limite l'éblouissement et égalise la température du vitrage.", "Chauffage électrique contre le givre et la buée."],
+    chiffres: [["Nombre de vitres", "6"]]
+  },
+  karman: {
+    titre: "Carénage ventral (karman)", groupe: "Cellule", structure: "non travaillante",
+    materiau: "Panneaux composites sur une ossature légère",
+    role: "Habillage aérodynamique de la jonction aile-fuselage. Il n'est pas pressurisé et abrite les packs de climatisation, le train principal rentré et plusieurs équipements.",
+    points: ["Il lisse l'écoulement à l'emplanture, là où l'aile et le fuselage se gênent (traînée d'interférence).", "Ses panneaux se démontent pour accéder aux équipements."],
+    chiffres: [["Longueur sur le modèle", "≈ 21 m"]]
+  },
+  cone_arriere: {
+    titre: "Cône arrière", groupe: "Cellule", structure: "non travaillante",
+    materiau: "Composite et titane autour de l'échappement",
+    role: "Pointe arrière du fuselage. Elle abrite le groupe auxiliaire de puissance (APU) et son échappement.",
+    points: ["Zone non pressurisée, derrière le fond de pressurisation.", "Des cloisons pare-feu en titane isolent le compartiment de l'APU."],
+    chiffres: [["Contenu", "APU Honeywell HGT1700"]]
+  },
+  int_fond_pressurisation: {
+    titre: "Fond de pressurisation arrière", groupe: "Cellule", structure: "primaire",
+    materiau: "Dôme en composite à fibres de carbone",
+    role: "Calotte qui ferme l'arrière de la cabine pressurisée. Sa forme bombée lui permet de travailler en membrane, comme un ballon.",
+    points: ["À chaque vol, il encaisse la différence de pression entre la cabine et l'extérieur : c'est une pièce de fatigue.", "Sa rupture est catastrophique (accident du vol JAL 123 en 1985, après une réparation mal faite)."],
+    chiffres: [["Altitude cabine", "≈ 6 000 ft"]]
+  },
+  aile: {
+    titre: "Voilure", groupe: "Voilure", structure: "primaire",
+    materiau: "Caisson en composite carbone : panneaux d'extrados et d'intrados d'un seul tenant, longerons en carbone, nervures métalliques",
+    role: "Produit la portance et contient l'essentiel du carburant. Le caisson (entre le longeron avant et le longeron arrière) reprend la flexion et la torsion.",
+    points: [
+      "Aile à grand allongement et profil supercritique, dessinée pour croiser à Mach 0,85.",
+      "Elle modifie sa cambrure en vol : les volets et les spoilers bougent de quelques degrés pour adapter le profil à la masse de l'avion (cambrure variable).",
+      "Très souple : en vol, le bout d'aile se relève de plusieurs mètres. Le modèle 3D la montre dans cette forme fléchie.",
+      "Les panneaux de voilure, longs d'environ 32 m, comptent parmi les plus grandes pièces en carbone de l'aviation civile."
+    ],
+    chiffres: [["Envergure", "64,75 m"], ["Surface de référence", "442 m²"], ["Flèche à 25 % de corde", "31,9°"], ["Allongement", "9,49"]]
+  },
+  sharklet: {
+    titre: "Ailette de bout d'aile", groupe: "Voilure", structure: "secondaire",
+    materiau: "Composite à fibres de carbone",
+    role: "Bout d'aile recourbé vers le haut. Il affaiblit le tourbillon marginal, donc la traînée induite, sans trop allonger l'envergure.",
+    points: ["La traînée induite vient de la portance : Cxi = Cz² / (π·λ·e). Augmenter l'allongement effectif la fait baisser.", "Sur l'A350, l'aile se courbe progressivement sur ses derniers mètres au lieu de porter une ailette rapportée.", "L'envergure reste sous 65 m pour entrer dans les postes de stationnement des gros porteurs (code E)."],
+    chiffres: [["Partie recourbée", "≈ 4,4 m"]]
+  },
+  becs_basculants: {
+    titre: "Bec basculant (droop nose)", groupe: "Voilure", structure: "secondaire",
+    materiau: "Composite et alliages légers",
+    role: "Entre le fuselage et le mât du réacteur, le bord d'attaque ne coulisse pas : il pivote vers le bas autour d'une charnière. Il retarde le décrochage sans ouvrir de fente.",
+    points: ["Pas de fente, donc moins de bruit et de traînée qu'un bec classique au décollage.", "Solution héritée de l'A380.", "Il se braque avec le levier des becs et volets."],
+    chiffres: [["Braquage maximal", "25°"], ["Sur le modèle", "1 panneau par aile"]]
+  },
+  becs: {
+    titre: "Becs de bord d'attaque", groupe: "Voilure", structure: "secondaire",
+    materiau: "Alliages légers, dégivrés à l'air chaud pour certains",
+    role: "À l'extérieur du mât, le bord d'attaque avance et descend sur des rails courbes. Les becs retardent le décrochage : l'aile peut voler à plus grande incidence, donc plus lentement.",
+    points: ["Ils augmentent le Cz max sans presque changer la pente de portance.", "Entraînés par un arbre de transmission commun aux deux ailes, pour rester symétriques.", "Sur le modèle, les 6 panneaux ont été découpés dans la peau de l'aile. Leur nombre et leurs limites sont indicatifs."],
+    chiffres: [["Becs sur le modèle", "6 par aile"]]
+  },
+  volets: {
+    titre: "Volets à charnière abaissée", groupe: "Voilure", structure: "secondaire",
+    materiau: "Composite à fibres de carbone",
+    role: "Au décollage et à l'atterrissage, ils augmentent la cambrure et la surface de l'aile, donc la portance à basse vitesse. Chaque aile porte un volet intérieur et un volet extérieur.",
+    points: [
+      "Le volet tourne autour d'une charnière placée sous l'aile (dropped hinge). Il n'y a pas de rails ni de chariots : c'est plus simple et plus léger qu'un volet Fowler.",
+      "En reculant, le volet ouvrirait une fente trop large. Les spoilers s'abaissent pour la refermer à la bonne taille.",
+      "Les volets intérieurs et extérieurs peuvent se braquer différemment pour déplacer la portance le long de l'aile et soulager l'emplanture.",
+      "En croisière, ils bougent de quelques degrés pour ajuster la cambrure."
+    ],
+    chiffres: [["Corde du volet", "≈ 19 % de la corde"], ["Volets par aile", "2"]]
+  },
+  spoilers: {
+    titre: "Spoilers", groupe: "Voilure", structure: "secondaire",
+    materiau: "Composite à fibres de carbone",
+    role: "Panneaux d'extrados qui se lèvent pour détruire la portance et freiner. Ils aident aussi les ailerons en roulis, et sur l'A350 ils s'abaissent avec les volets.",
+    points: ["En roulis, seuls ceux de l'aile qui descend se lèvent.", "À l'atterrissage, tous se lèvent en grand : l'avion pèse sur ses roues et freine mieux.", "Ils peuvent s'abaisser jusqu'à 12° pour suivre le volet et régler la fente.", "Chaque spoiler a son propre vérin."],
+    chiffres: [["Nombre", "7 par aile"], ["Répartition", "2 sur le volet intérieur, 5 sur l'extérieur"]]
+  },
+  ailerons: {
+    titre: "Ailerons", groupe: "Voilure", structure: "secondaire",
+    materiau: "Composite à fibres de carbone",
+    role: "Gouvernes de roulis, au bord de fuite de l'aile extérieure. Ils se braquent en sens opposé d'une aile à l'autre.",
+    points: ["Deux ailerons par aile, commandés séparément : si l'un est en panne, l'autre continue.", "Ils servent aussi à alléger la voilure : braqués vers le haut en rafale ou en ressource, ils ramènent la portance vers l'emplanture.", "Commandes de vol électriques : le manche envoie un ordre aux calculateurs, qui dosent chaque gouverne."],
+    chiffres: [["Nombre", "2 par aile"]]
+  },
+  plan_horizontal: {
+    titre: "Plan horizontal réglable", groupe: "Empennages", structure: "primaire",
+    materiau: "Composite à fibres de carbone",
+    role: "Empennage horizontal. Il assure la stabilité en tangage et se cale en incidence pour équilibrer l'avion (trim) sans braquer la profondeur en permanence.",
+    points: ["Plan entier mobile : un vérin à vis fait pivoter tout l'empennage de quelques degrés.", "Il porte vers le bas en croisière pour équilibrer le moment de la voilure.", "Sa surface et son bras de levier entrent dans le calcul du foyer de l'avion complet (onglet Centrage)."],
+    chiffres: [["Envergure sur le modèle", "≈ 18,7 m"]]
+  },
+  gouverne_profondeur: {
+    titre: "Gouverne de profondeur", groupe: "Empennages", structure: "secondaire",
+    materiau: "Composite à fibres de carbone",
+    role: "Gouverne de tangage, articulée à l'arrière du plan horizontal. Elle fait cabrer ou piquer l'avion.",
+    points: ["Braquée vers le haut, elle fait baisser la queue : l'avion cabre.", "Sur l'A350, les gouvernes sont mues par des servocommandes hydrauliques et par des actionneurs électro-hydrostatiques, alimentés en électricité."],
+    chiffres: [["Nombre", "1 par côté"]]
+  },
+  derive: {
+    titre: "Dérive", groupe: "Empennages", structure: "primaire",
+    materiau: "Composite à fibres de carbone",
+    role: "Empennage vertical. Il assure la stabilité de route, comme l'empennage d'une flèche.",
+    points: ["Dimensionnée par la panne d'un moteur au décollage : il faut contrer la poussée dissymétrique.", "Caisson en carbone fixé sur des cadres forts du fuselage arrière."],
+    chiffres: [["Hauteur de l'avion au sol", "17,05 m"]]
+  },
+  gouverne_direction: {
+    titre: "Gouverne de direction", groupe: "Empennages", structure: "secondaire",
+    materiau: "Composite à fibres de carbone",
+    role: "Gouverne de lacet, commandée au palonnier. Elle sert surtout à contrer une panne moteur et à décraber à l'atterrissage par vent de travers.",
+    points: ["En vol normal, les calculateurs coordonnent seuls les virages : le pilote touche peu au palonnier.", "Son braquage est limité à grande vitesse pour ne pas surcharger la dérive."],
+    chiffres: [["Gouverne", "d'un seul tenant"]]
+  },
+  moteur: {
+    titre: "Nacelle", groupe: "Propulsion", structure: "secondaire",
+    materiau: "Capots composites, lèvre d'entrée d'air en alliage d'aluminium dégivrée",
+    role: "Carénage du réacteur. Il guide l'air vers la soufflante, canalise le flux secondaire et abrite l'inverseur de poussée.",
+    points: ["La lèvre d'entrée d'air est chauffée à l'air chaud pour ne pas givrer.", "Inverseur à grilles : à l'atterrissage, des volets barrent le flux secondaire et le renvoient vers l'avant.", "Les petites ailettes sur les flancs créent un tourbillon qui retarde le décrochage de l'aile derrière la nacelle.", "Le curseur « Opacité des ailes et empennages » rend la nacelle transparente pour voir le moteur."],
+    chiffres: [["Diamètre de soufflante", "3,00 m"], ["Garde au sol sur le modèle", "≈ 0,6 m"]]
+  },
+  soufflante: {
+    titre: "Soufflante", groupe: "Propulsion", structure: "équipement",
+    materiau: "Aubes creuses en titane à large corde",
+    role: "Grande hélice carénée à l'avant du moteur. Elle fournit à elle seule l'essentiel de la poussée en accélérant un gros débit d'air froid.",
+    points: ["Pour 1 kg d'air qui traverse le cœur du moteur, 9,6 kg le contournent : c'est le taux de dilution.", "Accélérer beaucoup d'air, mais faiblement, donne un meilleur rendement propulsif et moins de bruit.", "Elle tourne lentement : le bout des aubes est tout de même supersonique au décollage.", "La case « Soufflantes en rotation » l'anime, très ralentie."],
+    chiffres: [["Diamètre", "3,00 m"], ["Aubes", "22"], ["Régime maximal", "≈ 2 700 tr/min"], ["Débit d'air", "≈ 1 440 kg/s"]]
+  },
+  mat_reacteur: {
+    titre: "Mât réacteur", groupe: "Propulsion", structure: "primaire",
+    materiau: "Caisson en titane et en acier",
+    role: "Poutre qui accroche le réacteur sous l'aile et transmet la poussée à la voilure. Il fait aussi passer le carburant, l'air prélevé, l'hydraulique et les câbles.",
+    points: ["Structure primaire : sa rupture est catastrophique.", "Des fixations calibrées (fusibles) laissent le moteur se détacher proprement lors d'un choc violent, sans arracher les réservoirs.", "Le moteur placé en avant de l'aile soulage la flexion de la voilure en vol et l'éloigne du flottement."],
+    chiffres: [["Poussée transmise", "jusqu'à 375 kN"]]
+  },
+  int_moteur: {
+    titre: "Rolls-Royce Trent XWB-84", groupe: "Propulsion", structure: "équipement",
+    materiau: "Titane à l'avant (compresseurs), superalliages de nickel à l'arrière (chambre et turbines)",
+    role: "Turboréacteur double flux à trois arbres, conçu pour l'A350. L'air est comprimé 50 fois, brûlé avec le kérosène, puis détendu dans les turbines qui entraînent les compresseurs et la soufflante.",
+    points: [
+      "Trois arbres concentriques : basse pression (soufflante), pression intermédiaire et haute pression. Chacun tourne à son meilleur régime.",
+      "Couleurs du modèle, d'avant en arrière : compresseur IP à 8 étages (bleu clair), compresseur HP à 6 étages (bleu), chambre annulaire à 20 injecteurs (orange), turbines HP (1 étage, rouge), IP (2 étages) et BP (6 étages, bronze).",
+      "Les arbres BP et IP tournent dans le même sens, l'arbre HP dans le sens opposé.",
+      "Sous le moteur, le boîtier d'accessoires entraîne 2 générateurs électriques (jaune) et les pompes hydrauliques (vert)."
+    ],
+    chiffres: [["Poussée au décollage", "84 200 lbf (375 kN)"], ["Taux de dilution", "9,6"], ["Taux de compression", "50"], ["Longueur", "5,81 m"], ["Masse à sec", "≈ 7 280 kg"], ["Régimes max BP / IP / HP", "2 700 / 8 200 / 12 600 tr/min"]]
+  },
+  train_avant: {
+    titre: "Train avant", groupe: "Atterrisseurs", structure: "primaire",
+    materiau: "Acier à très haute résistance et titane",
+    role: "Porte l'avant de l'avion au sol et l'oriente au roulage. Il se relève vers l'avant dans son puits.",
+    points: ["Il ne porte qu'une petite part du poids : la règle de conception vise 8 à 15 %.", "Trop peu de charge : la roue n'accroche plus pour diriger. Trop : le train est surchargé et l'avion peine à lever le nez.", "Rentrée vers l'avant : en secours, le vent relatif aide à le sortir et à le verrouiller.", "Animation simplifiée, sans les trappes."],
+    chiffres: [["Roues", "2"], ["Fournisseur", "Liebherr Aerospace"]]
+  },
+  train_principal: {
+    titre: "Train principal", groupe: "Atterrisseurs", structure: "primaire",
+    materiau: "Acier à très haute résistance, grandes pièces forgées en titane",
+    role: "Encaisse l'impact de l'atterrissage, porte l'essentiel du poids et freine l'avion. Chaque jambe porte un boggie de 4 roues et se replie vers l'intérieur, dans le carénage ventral.",
+    points: ["L'amortisseur oléopneumatique absorbe l'énergie verticale : de l'huile forcée dans des orifices et de l'azote comprimé.", "Freins à disques en carbone, avec antiblocage.", "L'A350-1000, plus lourd, a des boggies de 6 roues.", "La jambe s'attache à l'aile, derrière le longeron arrière. Structure primaire en vie sûre (safe life) : pas de redondance possible."],
+    chiffres: [["Roues", "4 par jambe"], ["Voie", "≈ 10,6 m"], ["Empattement", "≈ 28,7 m"], ["Fournisseur", "Safran Landing Systems"]]
+  },
+  int_puits_train_avant: {
+    titre: "Puits de train avant", groupe: "Atterrisseurs", structure: "primaire",
+    materiau: "Caisson en alliage d'aluminium",
+    role: "Logement non pressurisé du train avant, creusé dans le fuselage pressurisé. Ses parois reprennent la pression de la cabine et les efforts du train.",
+    points: ["Des parois planes supportent mal la pression : elles sont fortement raidies.", "La baie avionique se trouve juste derrière."],
+    chiffres: [["Position", "sous le poste de pilotage"]]
+  },
+  int_puits_train_principal: {
+    titre: "Puits de train principal", groupe: "Atterrisseurs", structure: "primaire",
+    materiau: "Caisson métallique, poutre ventrale",
+    role: "Logement des deux boggies rentrés, derrière le caisson central de voilure. Le fuselage y est ouvert par le dessous : une poutre ventrale et le toit pressurisé rétablissent la tenue.",
+    points: ["C'est la plus grande découpe du fuselage.", "Les bâches et de nombreux équipements hydrauliques y sont installés, près des trains et des freins."],
+    chiffres: [["Longueur de la baie", "≈ 4,1 m"]]
+  },
+  int_reservoir_central: {
+    titre: "Caisson central et réservoir central", groupe: "Carburant", structure: "primaire",
+    materiau: "Caisson en composite à fibres de carbone",
+    role: "Partie de la voilure qui traverse le fuselage : elle relie les deux ailes et transmet leur portance au fuselage. Elle sert aussi de réservoir.",
+    points: ["On vide le réservoir central en premier : le carburant des ailes, lui, soulage la flexion de la voilure en pesant vers le bas.", "Le carburant y est proche du centre de gravité : sa consommation déplace peu le centrage.", "Réservoir protégé par un gaz appauvri en oxygène (inertage)."],
+    chiffres: [["Capacité totale de l'avion", "140 795 L"], ["Soit environ", "110 t de kérosène"]]
+  },
+  int_reservoir_aile: {
+    titre: "Réservoir de voilure", groupe: "Carburant", structure: "primaire",
+    materiau: "Caisson de voilure en carbone, étanché",
+    role: "Réservoir structural : c'est le caisson de l'aile lui-même, entre les longerons, qui contient le carburant. Chaque aile alimente d'abord son moteur.",
+    points: ["Les nervures cloisonnent le réservoir et limitent le ballottement du carburant.", "Le poids du carburant s'oppose à la portance et réduit la flexion de l'aile : on garde du carburant dans les ailes le plus longtemps possible.", "L'A350-900 n'a que trois réservoirs (deux ailes et le central), sans réservoir d'équilibrage dans l'empennage.", "Le carburant sert aussi de source froide pour refroidir l'huile des moteurs."],
+    chiffres: [["Longerons sur le modèle", "à 17 % et 60 % de corde"]]
+  },
+  int_reservoir_ventilation: {
+    titre: "Réservoir de ventilation", groupe: "Carburant", structure: "primaire",
+    materiau: "Caisson de voilure en carbone",
+    role: "Petit volume en bout d'aile, normalement vide. Il met les réservoirs à l'air libre et recueille le carburant qui déborde en virage ou quand il se dilate.",
+    points: ["Sans mise à l'air libre, le réservoir s'écraserait en se vidant ou gonflerait au remplissage.", "Une prise d'air sous l'aile y maintient une légère surpression."],
+    chiffres: [["Position", "bout de caisson"]]
+  },
+  int_inertage: {
+    titre: "Inertage des réservoirs", groupe: "Carburant", structure: "équipement",
+    materiau: "Modules à membranes de séparation d'air",
+    role: "Fabrique un air enrichi en azote et l'envoie dans les réservoirs. Privées d'oxygène, les vapeurs de kérosène ne peuvent plus s'enflammer.",
+    points: ["Des fibres creuses laissent passer l'oxygène plus vite que l'azote : on récupère d'un côté un gaz pauvre en oxygène.", "Exigence née de l'accident du vol TWA 800 (1996), dû à l'explosion du réservoir central.", "Position indicative sur le modèle."],
+    chiffres: [["Fournisseur", "Parker Hannifin"]]
+  },
+  int_soute_avant: {
+    titre: "Soute avant", groupe: "Soutes", structure: "secondaire",
+    materiau: "Plancher à billes et à rouleaux motorisés, parois anti-feu",
+    role: "Soute pressurisée et chauffée sous la cabine, devant l'aile. Les conteneurs y entrent par une grande porte latérale et roulent sur le plancher.",
+    points: ["Deux conteneurs LD3 tiennent côte à côte : leur coin coupé épouse la courbure du fuselage.", "La soute peut aussi recevoir des palettes de fret.", "Soute de classe C : détection de fumée et extinction au halon.", "Le chargement des soutes décide du centrage : voir l'onglet Centrage."],
+    chiffres: [["Capacité", "20 conteneurs LD3"], ["Volume utile", "89,4 m³"]]
+  },
+  int_soute_arriere: {
+    titre: "Soute arrière", groupe: "Soutes", structure: "secondaire",
+    materiau: "Plancher à billes et à rouleaux motorisés, parois anti-feu",
+    role: "Soute pressurisée derrière le puits de train principal. Même principe que la soute avant.",
+    points: ["Avec la soute avant, l'avion emporte 36 conteneurs LD3 ou 11 palettes.", "Loin derrière le centre de gravité : une tonne ici recule nettement le centrage."],
+    chiffres: [["Capacité", "16 conteneurs LD3"], ["Volume utile", "71,5 m³"]]
+  },
+  int_soute_vrac: {
+    titre: "Soute en vrac", groupe: "Soutes", structure: "secondaire",
+    materiau: "Filets et parois anti-feu",
+    role: "Petite soute tout à l'arrière, chargée à la main : bagages de dernière minute, poussettes, animaux, colis.",
+    points: ["Des filets retiennent le chargement.", "Très en arrière : on y limite la masse pour le centrage."],
+    chiffres: [["Volume utile", "9,1 m³"]]
+  },
+  int_packs_clim: {
+    titre: "Packs de conditionnement d'air", groupe: "Air", structure: "équipement",
+    materiau: "Échangeurs en alliage léger, turbomachine",
+    role: "Les deux packs refroidissent l'air chaud prélevé sur les moteurs avant de l'envoyer en cabine. Ils sont logés dans le carénage ventral, hors de la zone pressurisée.",
+    points: ["Cycle à air : l'air comprimé est refroidi dans des échangeurs par de l'air extérieur, puis détendu dans une turbine, ce qui le refroidit encore.", "L'air neuf est mélangé à de l'air de cabine filtré et recirculé.", "L'A350 garde le prélèvement d'air sur les moteurs, alors que le Boeing 787 comprime son air avec des compresseurs électriques.", "Position indicative sur le modèle."],
+    chiffres: [["Nombre", "2"], ["Humidité en cabine", "≈ 20 %"]]
+  },
+  int_batteries: {
+    titre: "Batteries", groupe: "Électrique", structure: "équipement",
+    materiau: "Accumulateurs lithium-ion",
+    role: "Démarrent l'APU, alimentent l'avion au sol sans autre source et secourent les équipements vitaux si toute la génération est perdue.",
+    points: ["Les premiers A350 volaient avec des batteries nickel-cadmium. Airbus avait écarté le lithium-ion en 2013, après les feux de batteries du Boeing 787, puis l'a introduit ensuite.", "À énergie égale, le lithium-ion est nettement plus léger.", "Chaque batterie a son électronique de surveillance et son évacuation des gaz vers l'extérieur."],
+    chiffres: [["Technologie", "lithium-ion (Saft)"], ["Tension", "28 V continu"]]
+  },
+  int_rat: {
+    titre: "Éolienne de secours (RAT)", groupe: "Électrique", structure: "équipement",
+    materiau: "Hélice bipale, génératrice",
+    role: "Petite éolienne qui se déploie dans le vent relatif si les moteurs et l'APU ne fournissent plus d'électricité. Elle alimente alors les commandes de vol et les instruments essentiels.",
+    points: ["Sur l'A350, la RAT produit de l'électricité. Sur l'A320, elle entraîne une pompe hydraulique.", "Elle sort toute seule en cas de perte totale de la génération.", "Position indicative, dans le carénage ventral."],
+    chiffres: [["Puissance nominale", "≈ 50 kVA"]]
+  },
+  int_apu: {
+    titre: "Groupe auxiliaire de puissance (APU)", groupe: "Systèmes", structure: "équipement",
+    materiau: "Petite turbine à gaz, compartiment en titane",
+    role: "Turbine logée dans le cône arrière. Au sol, elle fournit l'électricité et l'air comprimé pour la climatisation et le démarrage des moteurs, sans groupe de parc.",
+    points: ["En vol, elle peut secourir un générateur ou un prélèvement d'air en panne.", "Entrée d'air par une trappe du fuselage arrière, échappement dans la pointe.", "Compartiment isolé par des cloisons pare-feu, avec détection et extinction."],
+    chiffres: [["Modèle", "Honeywell HGT1700"], ["Puissance", "≈ 1 300 kW"]]
+  },
+  int_baie_avionique: {
+    titre: "Baie avionique", groupe: "Systèmes", structure: "équipement",
+    materiau: "Étagères en alliage léger, calculateurs en racks",
+    role: "Sous le plancher, à l'avant : les calculateurs de commandes de vol, de navigation, de communication et la distribution électrique. Elle est ventilée en permanence.",
+    points: ["Avionique modulaire intégrée : des calculateurs communs hébergent plusieurs fonctions au lieu d'un boîtier par fonction.", "Les calculateurs dialoguent par un réseau Ethernet avionique (AFDX) à 100 Mbit/s.", "Les calculateurs redondants sont séparés physiquement pour ne pas être perdus ensemble."],
+    chiffres: [["Réseau", "AFDX, 100 Mbit/s"]]
+  },
+  int_baches_hydrauliques: {
+    titre: "Bâches hydrauliques", groupe: "Systèmes", structure: "équipement",
+    materiau: "Réservoirs pressurisés en alliage léger",
+    role: "Réserves de fluide des deux circuits hydrauliques, vert et jaune. Chaque moteur entraîne deux pompes, une par circuit.",
+    points: ["Pression de 5 000 psi (≈ 345 bar), contre 3 000 psi sur un A320 : à puissance égale, les tuyaux et les vérins sont plus petits et plus légers.", "Seulement 2 circuits au lieu de 3. La troisième voie est électrique : des actionneurs électro-hydrostatiques ont leur propre petite pompe.", "Architecture dite 2H/2E : 2 sources hydrauliques et 2 sources électriques pour les commandes de vol.", "Position indicative, dans le puits de train."],
+    chiffres: [["Circuits", "2 (vert et jaune)"], ["Pression", "≈ 345 bar"]]
+  },
+  int_verin_plan_horizontal: {
+    titre: "Vérin du plan horizontal", groupe: "Systèmes", structure: "primaire",
+    materiau: "Vis à billes en acier, moteurs redondants",
+    role: "Vérin à vis qui incline tout le plan horizontal pour équilibrer l'avion en tangage (trim).",
+    points: ["Une vis est irréversible : les efforts aérodynamiques ne peuvent pas la faire tourner à l'envers.", "Pièce critique, à double chemin d'effort (accident du vol Alaska 261 en 2000, vis usée faute de graissage).", "Géométrie schématique."],
+    chiffres: [["Type", "vis à billes"]]
+  },
+  int_oxygene_equipage: {
+    titre: "Oxygène de l'équipage", groupe: "Oxygène", structure: "équipement",
+    materiau: "Bouteilles haute pression",
+    role: "Réserve d'oxygène gazeux pour les masques à pose rapide des pilotes, en cas de dépressurisation ou de fumée.",
+    points: ["À 40 000 ft, le temps de conscience utile sans oxygène n'est que d'une quinzaine de secondes.", "Les pilotes doivent pouvoir mettre leur masque d'une seule main en moins de 5 secondes.", "Position indicative."],
+    chiffres: [["Plafond de l'avion", "43 100 ft"]]
+  },
+  int_reservoir_eau: {
+    titre: "Réservoirs d'eau potable", groupe: "Eau", structure: "équipement",
+    materiau: "Réservoirs composites pressurisés",
+    role: "Alimentent les lavabos, les offices et les toilettes. L'eau est poussée par de l'air sous pression.",
+    points: ["Remplissage et vidange par un panneau de service sous le fuselage.", "Les compagnies n'emportent souvent que la quantité utile au vol : l'eau pèse 1 kg par litre.", "Position indicative."],
+    chiffres: [["Distribution", "par pression d'air"]]
+  },
+  int_reservoir_eaux_usees: {
+    titre: "Réservoirs d'eaux usées", groupe: "Eau", structure: "équipement",
+    materiau: "Réservoirs composites",
+    role: "Recueillent les eaux des toilettes. Celles-ci fonctionnent par aspiration.",
+    points: ["En vol, c'est la différence de pression entre la cabine et l'extérieur qui aspire. Au sol, un générateur de vide prend le relais.", "Vidange au sol par un camion.", "Position indicative."],
+    chiffres: [["Principe", "toilettes à dépression"]]
+  },
+  int_cabine_passagers: {
+    titre: "Cabine passagers", groupe: "Aménagements", structure: "équipement",
+    materiau: "Sièges en alliage léger et composites, habillages en panneaux sandwich",
+    role: "Cabine à deux couloirs. Le modèle montre un aménagement type en trois classes : affaires à l'avant (1-2-1), éco premium (2-3-2), puis économique (3-3-3).",
+    points: ["Les sièges, offices et toilettes sont fixés sur des rails au plancher : chaque compagnie compose sa cabine.", "Sièges dimensionnés à 16 g vers l'avant pour protéger les passagers en cas de choc.", "L'avion doit pouvoir être évacué en 90 secondes avec la moitié des issues condamnées : c'est ce qui limite le nombre de sièges.", "Altitude cabine plus basse et air moins sec que sur les avions en aluminium."],
+    chiffres: [["Sièges sur le modèle", "299"], ["Aménagement type en 3 classes", "332 à 352 sièges"], ["Maximum certifié", "440"]]
+  },
+  int_plancher_cabine: {
+    titre: "Plancher cabine", groupe: "Aménagements", structure: "secondaire",
+    materiau: "Panneaux sandwich sur traverses, rails de sièges",
+    role: "Sépare la cabine des soutes. Ses traverses s'appuient sur les cadres du fuselage et portent les rails de sièges.",
+    points: ["En cas de dépressurisation brutale d'une soute, des évents égalisent la pression pour que le plancher ne s'effondre pas (leçon de l'accident du DC-10 d'Ermenonville, 1974).", "Les câbles et tuyauteries passent dessous."],
+    chiffres: [["Hauteur sur le modèle", "4,27 m du sol"]]
+  },
+  int_poste_pilotage: {
+    titre: "Poste de pilotage", groupe: "Aménagements", structure: "équipement",
+    materiau: "Planche de bord, sièges, pylône central",
+    role: "Deux pilotes, des mini-manches latéraux et six grands écrans. Deux sièges supplémentaires derrière eux accueillent un observateur ou un pilote de renfort.",
+    points: ["Les écrans extérieurs affichent la documentation et les cartes : c'est la sacoche de vol électronique.", "Mini-manches non conjugués et commandes de vol électriques, comme sur tous les Airbus depuis l'A320.", "Poste proche de celui de l'A330 : un pilote passe de l'un à l'autre avec une formation courte.", "Porte blindée entre le poste et la cabine."],
+    chiffres: [["Écrans", "6 de 15 pouces"], ["Équipage technique", "2 pilotes"]]
+  },
+  int_repos_pilotes: {
+    titre: "Repos de l'équipage technique", groupe: "Aménagements", structure: "équipement",
+    materiau: "Module en panneaux sandwich",
+    role: "Compartiment au-dessus de l'avant de la cabine, avec des couchettes pour les pilotes de renfort sur les vols très longs.",
+    points: ["Au-delà d'une certaine durée de vol, l'équipage est renforcé et se relaie.", "Placé en hauteur, il ne prend pas de place aux sièges passagers.", "Géométrie schématique."],
+    chiffres: [["Couchettes sur le modèle", "2"]]
+  },
+  int_repos_cabine: {
+    titre: "Repos de l'équipage de cabine", groupe: "Aménagements", structure: "équipement",
+    materiau: "Module en panneaux sandwich",
+    role: "Compartiment au-dessus de l'arrière de la cabine, avec des couchettes pour les hôtesses et stewards.",
+    points: ["On y accède par un petit escalier près des portes arrière.", "Géométrie schématique."],
+    chiffres: [["Couchettes sur le modèle", "6"]]
+  }
+};
+})();
+</script>
+<script>
 // Registre des avions du site : chaque appareil = un modèle .glb, ses fiches et ses réglages de vue.
 // Pour ajouter un avion : un bloc ici, un fichier de fiches, un .glb, et une ligne dans le sélecteur de index.html.
+// Données de l'A350-900 pour les onglets Structure, Centrage et Performances (mêmes tableaux que pour l'A320, plus haut).
+// Cotes mesurées sur le modèle 3D remis aux dimensions officielles. Masses par poste : estimations d'ordre de grandeur.
+const A350_TAB = (xs, ys) => v => { if (v <= xs[0]) return ys[0]; for (let i = 1; i < xs.length; i++) if (v <= xs[i]) return ys[i - 1] + (ys[i] - ys[i - 1]) * (v - xs[i - 1]) / (xs[i] - xs[i - 1]); return ys.at(-1); };
+const A350_Y = [2.98, 3.5, 5, 7, 9, 10.4, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 31];
+const A350_STRUCT = {
+  FX: [0.3, 1.2, 1.8, 2.5, 3.2, 4, 5, 6, 7, 8, 10, 45, 48, 50, 53, 55, 57, 59, 61, 63, 64.8],
+  HW: [0.5, 1.04, 1.31, 1.58, 1.8, 2.04, 2.29, 2.52, 2.69, 2.81, 2.95, 2.98, 2.81, 2.67, 2.29, 1.91, 1.67, 1.53, 1.06, 0.73, 0.46],
+  ZC: [3.75, 3.8, 3.91, 4.1, 4.38, 4.54, 4.69, 4.8, 4.87, 4.92, 4.98, 5.0, 5.07, 5.18, 5.4, 5.58, 5.73, 5.86, 6.04, 6.19, 6.3],
+  RZ: [0.55, 1.13, 1.44, 1.8, 2.23, 2.49, 2.69, 2.83, 2.91, 2.97, 3.03, 3.04, 2.92, 2.77, 2.4, 2.11, 1.78, 1.43, 1.07, 0.74, 0.46],
+  LE: A350_TAB(A350_Y, [22.31, 22.8, 23.93, 25.43, 26.94, 27.77, 28.8, 30.03, 31.26, 32.48, 33.72, 34.95, 36.18, 37.42, 38.65, 39.89, 40.61]),
+  TE: A350_TAB(A350_Y, [35.06, 35.0, 34.99, 34.98, 35.02, 35.2, 35.71, 36.4, 37.1, 37.8, 38.49, 39.19, 39.89, 40.59, 41.28, 41.98, 42.39]),
+  WZ: A350_TAB(A350_Y, [3.64, 3.78, 4.08, 4.42, 4.77, 4.98, 5.18, 5.45, 5.72, 6.0, 6.3, 6.6, 6.9, 7.23, 7.56, 7.9, 8.18]),
+  frames: { x0: 2.0, x1: 63.6, pas: 0.635, tol: 0.32, forts: [5.3, 6.6, 18.6, 24.45, 30.3, 31.0, 35.1, 36.9, 51.8, 53.9, 57.3, 60.6], lisses: 44, pasL: 0.8 },
+  floor: { x0: 5.5, x1: 53.6, z: 4.2 },
+  wing: { y0: 2.98, y1: 30.6, f: [0.17, 0.60], rib0: 3.4, rib1: 30.4, ribPas: 0.82, yc: 2.98, r: 0.07 },
+  htp: { y0: 0.6, y1: 9.0, le: y => 57.3 + 0.839 * (y - 1), te: y => 63.4 + 0.381 * (y - 1), z: y => 6.3 + 0.1 * (y - 1), f: [0.2, 0.62] },
+  fin: { z0: 7.3, z1: 16.6, le: z => 53.94 + (z - 7) * 0.954, te: z => 62.0 + (z - 7) * 0.443, f: [0.2, 0.62] },
+  MATS: { alu2000: ['Aluminium et aluminium-lithium', 0x5aa9ff], alu7000: ['Aluminium série 7000', 0xb07cff], composite: ['Composite carbone (CFRP)', 0x3ee08b], titane: ['Titane / superalliages', 0x3fe0d0], acier: ['Acier haute résistance', 0xd0d4da], verre: ['Verre / acrylique', 0x9fd6ff] },
+  PMAT: { fuselage: 'composite', radome: 'composite', karman: 'composite', cone_arriere: 'composite', aile: 'composite', becs: 'alu2000', becs_basculants: 'composite', volets: 'composite', ailerons: 'composite', spoilers: 'composite', sharklet: 'composite',
+    derive: 'composite', gouverne_direction: 'composite', plan_horizontal: 'composite', gouverne_profondeur: 'composite', moteur: 'composite', soufflante: 'titane', mat_reacteur: 'titane', train_avant: 'acier', train_principal: 'titane',
+    poste_pilotage: 'verre', int_fond_pressurisation: 'composite', int_reservoir_central: 'composite', int_plancher_cabine: 'composite' },
+  SMAT: { cadre: 'composite', lisse: 'composite', longeron: 'composite', nervure: 'alu2000', plancher: 'alu2000' },
+  note: "Cadres tous les 63,5 cm environ. Les cadres forts, plus épais, sont placés aux portes, au caisson central, au puits de train, au fond de pressurisation et aux attaches d'empennage. Sur l'A350, la peau, les cadres, les lisses et les longerons sont en composite carbone : le vert domine en vue « Matériaux ». Géométrie schématique."
+};
+const A350_DATA = {
+  STRUCT_FICHES: {
+    cadre: { titre: "Cadre", structure: "primaire (cadres forts) ou secondaire", materiau: "Composite carbone ; alliages métalliques pour certains cadres forts", role: "Anneau qui donne sa forme au fuselage et reprend la pression. Les cadres forts reprennent les efforts concentrés : attaches de voilure, de train, d'empennage, encadrements de portes." },
+    lisse: { titre: "Lisse", structure: "secondaire", materiau: "Composite carbone, cuit avec le panneau de peau", role: "Raidisseur longitudinal du revêtement. Sur l'A350, les lisses en forme d'oméga sont intégrées aux grands panneaux de fuselage." },
+    longeron: { titre: "Longeron", structure: "primaire", materiau: "Composite carbone", role: "Poutre principale de l'aile ou de l'empennage, à l'avant et à l'arrière du caisson. Elle reprend la flexion. Sa rupture est catastrophique." },
+    nervure: { titre: "Nervure", structure: "primaire", materiau: "Alliage d'aluminium-lithium pour la plupart", role: "Donne le profil de l'aile, stabilise les panneaux de voilure et cloisonne les réservoirs." },
+    plancher: { titre: "Traverse de plancher", structure: "secondaire", materiau: "Alliage léger ou composite selon les zones", role: "Poutre transversale qui porte le plancher cabine et s'appuie sur les cadres." }
+  },
+  CIRCUITS: {
+    carburant: { nom: "Carburant", couleur: "#ff9f1a",
+      texte: "L'A350-900 a trois réservoirs : un dans chaque aile et un central, dans le caisson qui traverse le fuselage. Chaque aile alimente d'abord son moteur. Le réservoir central est vidé en premier, pour garder le plus longtemps possible le carburant qui pèse sur les ailes. En bout d'aile, un petit réservoir de ventilation met l'ensemble à l'air libre. Un gaz appauvri en oxygène remplit le volume libre des réservoirs.",
+      points: ["Capacité totale : 140 795 L, soit environ 110 t", "Réservoirs structuraux : c'est le caisson en carbone qui contient le carburant", "Pas de réservoir d'équilibrage dans l'empennage", "Point de congélation du Jet A-1 : −47 °C", "Inertage exigé depuis l'accident du vol TWA 800 (1996)", "Vanne d'intercommunication : un moteur peut puiser dans l'aile opposée"],
+      composants: ["int_reservoir_central", "int_reservoir_aile_G", "int_reservoir_aile_D", "int_reservoir_ventilation_G", "int_reservoir_ventilation_D", "int_inertage", "int_moteur_G", "int_moteur_D", "int_apu"] },
+    air: { nom: "Conditionnement d'air", couleur: "#3fd0ff",
+      texte: "L'air chaud est prélevé sur le compresseur des moteurs, ou sur l'APU au sol. Refroidi une première fois dans le mât, il rejoint les deux packs du carénage ventral, qui le refroidissent par un cycle à air. Il est ensuite mélangé à de l'air de cabine recirculé, puis distribué par des gaines au plafond. Des vannes de régulation laissent sortir l'air pour tenir la pression de la cabine.",
+      points: ["Altitude cabine ≈ 6 000 ft, contre 8 000 ft sur les avions en aluminium", "Humidité ≈ 20 %", "Air recirculé filtré par des filtres HEPA", "L'A350 garde le prélèvement d'air sur les moteurs ; le Boeing 787 utilise des compresseurs électriques", "L'air prélevé dégivre aussi les lèvres d'entrée d'air et une partie des becs"],
+      composants: ["int_packs_clim", "int_moteur_G", "int_moteur_D", "int_apu", "int_fond_pressurisation", "int_baie_avionique"] },
+    electrique: { nom: "Électrique", couleur: "#ffd84a",
+      texte: "Chaque moteur entraîne deux générateurs à fréquence variable, soit quatre sources principales. Le réseau est en 230 V alternatif : à puissance égale, le courant est deux fois plus faible qu'en 115 V, donc les câbles sont plus légers. Des transformateurs fournissent le 115 V et le 28 V continu. L'APU, les batteries et l'éolienne de secours complètent l'ensemble.",
+      points: ["4 générateurs de 100 kVA, 230 V, fréquence variable de 360 à 800 Hz environ", "Pas de régulateur de vitesse sur les générateurs : moins de masse et de pannes", "Deux cœurs électriques séparés, un par côté", "Secours : éolienne (RAT) et batteries lithium-ion", "Les commandes de vol ont deux sources électriques en plus des deux circuits hydrauliques (architecture 2H/2E)"],
+      composants: ["int_moteur_G", "int_moteur_D", "int_batteries", "int_rat", "int_apu", "int_baie_avionique"] },
+    hydraulique: { nom: "Hydraulique et commandes de vol", couleur: "#2bd47d",
+      texte: "Deux circuits seulement, vert et jaune, à 5 000 psi (environ 345 bar). Chaque moteur entraîne une pompe de chaque circuit. Les gouvernes sont mues par des servocommandes hydrauliques, doublées par des actionneurs à alimentation électrique : les EHA ont leur propre petite pompe, les EBHA marchent à l'hydraulique et basculent sur l'électricité en secours. Deux circuits hydrauliques et deux sources électriques : c'est l'architecture 2H/2E.",
+      points: ["5 000 psi au lieu de 3 000 psi : tuyaux et vérins plus petits, donc plus légers", "Un circuit de moins que sur l'A320 ou l'A330, remplacé par la voie électrique", "Chaque gouverne a au moins deux actionneurs sur des sources différentes", "Fluide ester-phosphate, difficile à enflammer", "Sur ce modèle, la répartition des gouvernes entre vert, jaune et électrique est indicative"],
+      composants: ["int_baches_hydrauliques", "int_moteur_G", "int_moteur_D", "int_puits_train_principal", "ailerons_G", "ailerons_D", "spoilers_G", "spoilers_D", "volets_G", "volets_D", "gouverne_profondeur_G", "gouverne_profondeur_D", "gouverne_direction", "int_verin_plan_horizontal", "train_principal_G", "train_principal_D", "train_avant"] },
+    incendie: { nom: "Protection incendie", couleur: "#ff3b3b",
+      texte: "Les moteurs et l'APU sont entourés de boucles de détection et protégés par des bouteilles d'extinction. Les soutes, inaccessibles en vol, ont des détecteurs de fumée et une extinction qui étouffe le feu puis maintient la soute inerte pendant le déroutement. Les toilettes ont leurs propres détecteurs et un extincteur automatique dans la poubelle.",
+      points: ["Zones feu : moteurs et APU, isolés par des cloisons pare-feu en titane", "Détection doublée dans chaque zone pour éviter les fausses alarmes", "2 bouteilles par moteur, 1 pour l'APU", "Soutes de classe C : détection de fumée et extinction commandée du poste", "La poignée feu isole le moteur : carburant, air, hydraulique, électricité"],
+      composants: ["moteur_G", "moteur_D", "int_moteur_G", "int_moteur_D", "mat_reacteur_G", "mat_reacteur_D", "int_apu", "int_soute_avant", "int_soute_arriere", "int_soute_vrac"] },
+    oxygene: { nom: "Oxygène", couleur: "#8cff6b",
+      texte: "Deux circuits séparés. Les pilotes ont des masques à pose rapide alimentés par des bouteilles d'oxygène gazeux. Les passagers ont des masques qui tombent du plafond si la cabine se dépressurise : ils donnent le temps de redescendre vers 10 000 ft, où l'on respire sans aide.",
+      points: ["À 40 000 ft, on perd connaissance en une quinzaine de secondes sans oxygène", "Descente d'urgence vers 10 000 ft en quelques minutes", "Masque pilote : une main, moins de 5 secondes", "Bouteilles portatives pour l'équipage de cabine"],
+      composants: ["int_oxygene_equipage", "int_poste_pilotage", "int_cabine_passagers"] },
+    eau: { nom: "Eau et eaux usées", couleur: "#4c8dff",
+      texte: "L'eau potable part de réservoirs pressurisés à l'arrière et rejoint les offices et les toilettes par une ligne sous le plancher. Les toilettes fonctionnent par aspiration : la différence de pression entre la cabine et les réservoirs d'eaux usées emporte le contenu de la cuvette.",
+      points: ["Remplissage et vidange par un panneau de service sous le fuselage", "L'eau des lavabos est rejetée dehors par des mâts de drainage chauffés", "Au sol, un générateur de vide remplace la différence de pression", "L'eau pèse 1 kg par litre : on n'emporte que le nécessaire"],
+      composants: ["int_reservoir_eau", "int_reservoir_eaux_usees", "int_cabine_passagers"] }
+  },
+  // Aile trapézoïdale équivalente : même surface, même corde moyenne aérodynamique et même position de CMA que l'aile réelle du modèle (qui a une cassure au bord de fuite).
+  GEOMETRIE: {
+    y_emplanture: 0, x_ba_emplanture: 21.06, x_bf_emplanture: 33.47, y_saumon: 31.5, x_ba_saumon: 41.22, x_bf_saumon: 41.91,
+    S_h: 80, allongement_h: 4.4, fleche50_h: 31, x_foyer_h: 61.3, efficacite_h: 0.55, S_fus: 28.5, x_fus: 5.3,
+    x_train_avant: 4.09, x_train_principal: 32.75, z_cg: 4.3, zw0: 4.2, zwk: 0.16
+  },
+  LIMITES: { MTOW: 283000, MLW: 207000, MZFW: 195700, cg_av: 20, cg_ar: 40, ms_min: 0, ms_max: 3, densite: 0.785,
+    enveloppe: [[20, 125], [20, 200], [24, 283], [36, 283], [40, 245], [40, 125]], chart: { y0: 118, y1: 292, g0: 120, g1: 280, pas: 40 }, note: "limites avant et arrière vers 20 et 40 % de CMA" },
+  MASSES: [
+    { nom: "Voilure (structure + surfaces mobiles)", m: 29500, x: 31.3, cle: "aile" },
+    { nom: "Fuselage (structure)", m: 30000, x: 30.2, cle: "fuselage" },
+    { nom: "Plan horizontal + gouvernes", m: 2600, x: 62.0, cle: "plan_horizontal" },
+    { nom: "Dérive + gouverne", m: 1700, x: 60.5, cle: "derive" },
+    { nom: "Train principal", m: 9300, x: 32.75, cle: "train_principal" },
+    { nom: "Train avant", m: 1000, x: 4.09, cle: "train_avant" },
+    { nom: "Groupes propulseurs (moteurs, nacelles, mâts)", m: 21600, x: 25.6, cle: "moteur" },
+    { nom: "APU", m: 500, x: 62.0, cle: "int_apu" },
+    { nom: "Systèmes (hydraulique, électrique, carburant, clim)", m: 14500, x: 29.0, cle: "int_packs_clim" },
+    { nom: "Avionique et instruments", m: 1800, x: 6.9, cle: "int_baie_avionique" },
+    { nom: "Aménagements cabine (sièges, offices, toilettes)", m: 18000, x: 29.5, cle: "int_cabine_passagers" },
+    { nom: "Équipements opérationnels + équipage", m: 11000, x: 28.0, cle: "int_poste_pilotage" }
+  ],
+  CHARGE: {
+    pax_masse: 84, pax_bagage: 20, rangees_x0: 8.8, pas: 1.29, rangees: 33, par_rangee: 9,
+    soutes: [ { nom: "Soute avant", x: 16.3, max: 24000 }, { nom: "Soute arrière", x: 41.8, max: 19000 }, { nom: "Soute vrac", x: 49.7, max: 3000 } ],
+    reservoirs: [ { nom: "Réservoirs de voilure (×2)", xg: 30.78, cap: 94000, parts: ['int_reservoir_aile_G', 'int_reservoir_aile_D'] }, { nom: "Réservoir central", xg: 27.4, cap: 46795, parts: ['int_reservoir_central'] } ],
+    defaut: { pax: 260, soutes: [9000, 7000, 500], fuel: [80000, 0] }
+  },
+  REFERENCE: { S: 442, b: 64.75, nom: "A350-900",
+    texte: "En mode référence, la surface (442 m²) et l'envergure (64,75 m) sont celles d'Airbus ; la CMA et sa position viennent de la construction.",
+    pied: "Masses par poste : estimations d'ordre de grandeur pour une DOW d'environ 141,5 t, à remplacer par tes valeurs. Passagers à 84 kg, bagages de 20 kg répartis 40 % en soute avant et 60 % en soute arrière. L'aile dessinée est un trapèze équivalent : même surface, même CMA et même position de CMA que l'aile réelle du modèle, dont le bord de fuite est cassé. Répartition du carburant entre voilure et réservoir central approchée, pour une capacité totale de 140 795 L. Charge du train avant : règle usuelle de conception 8 à 15 %, vérifiée sur DOW, ZFW et TOW." },
+  PERF: { masse: 250, alt: 37000, mach: 0.85, cx0: 0.0145, e: 0.82, S: 442, b: 64.75, czmax: 1.45, czmax_ld: 2.6, sfc: 0.049, carbu: 90, vc: 340, vd: 375, nmax: 2.5, nmin: -1 }
+};
 (function () {
   const A = window.AVIONS = {
     a320: {
@@ -1146,10 +1599,28 @@ F.int_moteur_ext = Object.assign({}, F.int_moteur_int, { titre: "Turbopropulseur
       ctlNote: "Débattements indicatifs. Les hélices tournent ici très lentement pour que l'on voie leur sens : sur une même aile, elles tournent en sens opposés et leurs pales descendent entre les deux moteurs. La rampe s'abaisse vers le sol pendant que la porte cargo se relève.",
       credits: `<p>Modèle 3D extérieur : « Airbus A400M Atlas — ZM403 », par mgg8, publié sur Sketchfab dans le domaine public (CC0 1.0), avec la collection <a href="https://airmuseums.co.uk/hangar/airbus-a400m-atlas" target="_blank" rel="noopener" style="color:var(--acc)">Aviation Gazetteer</a>. Le modèle a été vérifié contre les cotes officielles (envergure 42,4 m, longueur 45,1 m, hauteur 14,7 m), allégé, découpé en composants (radôme, rampe et porte cargo découpés dans la peau) et complété de composants internes modélisés pour ce site.</p>
    <p class="sub">D'après son auteur, le modèle source est une interprétation visuelle réalisée avec l'aide d'une IA à partir de cotes, de plans et de photos publiés : certains détails sont approximatifs. Les réservoirs, le poste de pilotage, le plancher et les palettes sont simplifiés et leurs positions indicatives. Les marquages sont ceux de l'avion ZM403 de la Royal Air Force.</p>`
+    },
+    a350: {
+      id: 'a350', nom: 'A350-900', sous: 'Long-courrier en composite', titre: 'A350 interactif',
+      glb: 'a350.glb', embed: 'A350_GLB', fiches: window.FICHES_A350, cx: 33.4, explodeK: 1.7, shadow: 46, fog: [150, 360], maxDist: 230,
+      views: { iso: { t: [33.4, 6, 0], p: [76, 37, 57] }, dessus: { t: [33.4, 0, 0], p: [33.4, 98, 0.01] }, cote: { t: [33.4, 7, 0], p: [33.4, 8, 80] }, face: { t: [33.4, 7, 0], p: [-56, 9, 0.01] } },
+      clip: { longi: [-33, 33], trans: [0, 67], horiz: [0, 17.5] }, clip0: { longi: 0, trans: 30, horiz: 5 },
+      modes: ['composants', 'circuits', 'structure', 'centrage', 'performances'], data: A350_DATA, struct: A350_STRUCT,
+      engines: ['trent'], engineNom: 'Trent XWB',
+      circNote: "Tracés schématiques : les lignes longent les longerons, montent dans les mâts, passent sous le plancher et au plafond de la cabine. Elles défilent dans le sens du flux. Survole ou clique un équipement pour sa description. Positions et répartition des consommateurs indicatives.",
+      wingView: { avion: "l'A350", sweep: 31.9, b: 64.75, S: 442, M: 0.85, shark: "Le bout d'aile recourbé de l'A350 affaiblit encore les tourbillons marginaux.",
+        stations: { root: { nom: 'Emplanture', c: 12.7, tc: 0.13 }, kink: { nom: 'Cassure (au droit du moteur)', c: 7.5, tc: 0.11 }, tip: { nom: "Bout d'aile", c: 2.1, tc: 0.10 } } },
+      skinWing: ['moteur_G', 'moteur_D'], airliner: true, spoilerDroop: true, fans: ['soufflante_G', 'soufflante_D'],
+      conf: [[0, 0], [18, 0], [18, 9], [18, 17], [23, 26], [27, 37]], confNames: ['0', '1', '1+F', '2', '3', 'FULL'],
+      liveryLabel: 'Peinture réelle (blanc, dérive bleue)', ctlTitle: 'Commandes de vol, becs, volets et train',
+      ctlNote: "Braquages indicatifs. Les volets tournent autour d'une charnière placée sous l'aile et les spoilers s'abaissent pour les suivre, comme sur le vrai A350. Le bec intérieur bascule, les six autres avancent sur un arc. Les soufflantes tournent très lentement pour rester lisibles. Rentrée du train simplifiée, sans les trappes.",
+      credits: `<p>Modèle 3D extérieur : « A350-900 Lufthansa », par arya.g.winarto, publié sur <a href="https://sketchfab.com/3d-models/a350-900-lufthansa-09f4a206ec89489b82609b6df630dc85" target="_blank" rel="noopener" style="color:var(--acc)">Sketchfab</a> sous licence Creative Commons Attribution (CC BY 4.0). Le modèle a été modifié : remis aux cotes officielles (longueur 66,80 m, envergure 64,75 m, hauteur 17,05 m, fuselage de 5,96 m), rendu symétrique, soufflantes allégées, marquages de compagnie retirés. Les gouvernes (becs, volets, spoilers, ailerons, profondeur, direction) et le radôme ont été découpés dans la peau.</p>
+   <p class="sub">Les trains d'atterrissage et tous les composants internes ont été modélisés pour ce site : leurs formes sont simplifiées et leurs positions indicatives. Le modèle source n'a pas de train et montre l'aile dans sa forme en vol, fléchie vers le haut. Le nombre et les limites des panneaux de bord d'attaque et de bord de fuite sont approchés.</p>`
     }
   };
   const q = new URLSearchParams(location.search).get('avion');
   const AV = window.AVION = A[q] || A.a320;
+  if (AV.data) Object.assign(window, AV.data);
   document.title = AV.titre;
   const b = document.querySelector('.brand b'), s = document.querySelector('.brand small');
   if (b) b.textContent = AV.nom; if (s) s.textContent = AV.sous;
@@ -1169,7 +1640,7 @@ function wz(x, y) {             // plan moyen de l'aile (repère avion)
   const k = x.toFixed(2) + '|' + y.toFixed(2); if (k in zc) return zc[k];
   const a = Math.abs(y), ms = parts[y < 0 ? 'aile_G' : 'aile_D']?.meshes || [];
   rc.set(new THREE.Vector3(x, 20, -y), new THREE.Vector3(0, -1, 0)); const h = rc.intersectObjects(ms, false);
-  return zc[k] = h.length >= 2 ? (h[0].point.y + h.at(-1).point.y) / 2 : 2.85 + 0.077 * a;
+  return zc[k] = h.length >= 2 ? (h[0].point.y + h.at(-1).point.y) / 2 : A.AV.struct?.WZ ? A.AV.struct.WZ(a) : 2.85 + 0.077 * a;
 }
 const span = (fx, a0, a1, s, dz = 0, step = 0.7) => { const n = Math.max(1, Math.round(Math.abs(a1 - a0) / step)), out = [];
   for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, x = fx(a); out.push([x, s * a, wz(x, s * a) + dz]); } return out; };
@@ -1429,7 +1900,160 @@ function eau(g) {
   return S;
 }
 
-const BUILD = { carburant, air, electrique, hydraulique, incendie, oxygene, eau };
+// ================= CIRCUITS DE L'A350-900 =================
+// Tracés schématiques posés sur le modèle : longerons, mâts, dessous du plancher, plafond cabine. Positions et répartition des consommateurs indicatives.
+function a350Circuits() {
+  const SG = A.AV.struct, c0 = a => SG.TE(a) - SG.LE(a), F = a => SG.LE(a) + 0.17 * c0(a), R = a => SG.LE(a) + 0.60 * c0(a);
+  const EY = 10.42, EZ = 2.55, CR = 3.4;            // axe moteur, emplanture
+  const up = s => [[26.6, s * EY, 4.0], [28.2, s * EY, 4.55]];   // montée dans le mât
+  function carburant(g) {
+    const S = mkSys([{ id: 'feed', nom: 'Alimentation moteurs', c: '#ff9f1a', r: 0.05 }, { id: 'xfer', nom: 'Réservoir central', c: '#ffd08a', r: 0.035 }, { id: 'vent', nom: "Mise à l'air libre", c: '#9aa9bd', r: 0.035, v: 0.5 },
+      { id: 'refuel', nom: 'Remplissage sous pression', c: '#c78bff', r: 0.04 }, { id: 'apu', nom: 'Alimentation APU', c: '#ff6b3d', r: 0.03 }, { id: 'inert', nom: 'Air appauvri en oxygène (inertage)', c: '#7fd6c2', r: 0.028, v: 0.6 }]);
+    for (const [s] of SIDES) {
+      const a0 = 5.2, pp = W(F(a0) + 0.7, s * a0, -0.2);
+      equip(g, 'pompe', pp, S.feed.c, "Pompes d'alimentation (×2)", "Deux pompes électriques par moteur, noyées dans le réservoir de voilure : une principale et une de secours. Si elles s'arrêtent, le moteur peut encore aspirer le carburant par gravité à basse altitude.");
+      equip(g, 'pompe', W(F(a0 + 0.7) + 0.7, s * (a0 + 0.7), -0.2), S.feed.c, "Pompes d'alimentation (×2)", "La pompe de secours prend le relais si la pompe principale tombe en panne.");
+      line(g, S.feed, [pp, W(F(a0) + 0.15, s * a0), ...span(a => F(a) + 0.15, a0, EY, s), W(F(EY) - 0.3, s * EY, -0.1), ...up(s).reverse(), [25.5, s * EY, 3.55], [25.4, s * (EY - 0.95), 3.0], [25.4, s * (EY - 0.95), 1.95], [25.3, s * (EY - 0.3), 1.62]]);
+      equip(g, 'vanne', W(F(EY) + 0.15, s * EY), S.feed.c, 'Vanne basse pression (LP)', "À l'entrée du mât. Elle coupe l'arrivée de carburant au moteur : elle est fermée par l'interrupteur d'arrêt du moteur ou par le bouton feu.", { r: 0.11 });
+      equip(g, 'boite', [25.3, s * (EY - 0.3), 1.6], S.feed.c, 'Pompe haute pression et doseur', "Sur le moteur : la pompe haute pression et le doseur règlent le débit envoyé aux 20 injecteurs selon les ordres du calculateur moteur (FADEC). Le carburant sert aussi à refroidir l'huile.", { s: [0.45, 0.3, 0.26] });
+      line(g, S.feed, [W(F(a0) + 0.15, s * a0), W(F(CR) + 0.15, s * CR), [24.8, s * 0.6, 3.7], [24.8, 0, 3.7]], 0.04);
+      equip(g, 'pompe', [27.4, s * 1.2, 2.8], S.xfer.c, 'Pompe du réservoir central', "Le réservoir central est vidé en premier. Le carburant des ailes, gardé le plus longtemps possible, pèse sur la voilure et soulage sa flexion.");
+      line(g, S.xfer, [[27.4, s * 1.2, 2.8], [25.6, s * 1.4, 3.3], [24.9, s * 1.0, 3.65], [24.8, s * 0.6, 3.7]]);
+      line(g, S.vent, [[27.5, 0, 4.0], [29.6, s * 2.0, 4.0], ...span(a => R(a) - 0.35, CR, 27.6, s, 0.1), W(R(28.4) - 0.4, s * 28.4)]);
+      equip(g, 'boite', W(R(28.5) - 0.4, s * 28.5, -0.2), S.vent.c, 'Prise du réservoir de ventilation', "Écope affleurante sous le bout d'aile. Elle met les réservoirs à la pression extérieure, avec une légère surpression en vol. Un clapet empêche le carburant de sortir.", { s: [0.5, 0.2, 0.05] });
+      for (const a of [7, 17]) equip(g, 'vanne', W(F(a) + 0.5, s * a), S.refuel.c, 'Vanne de remplissage', "Elle se ferme toute seule quand la quantité demandée est atteinte dans le réservoir.", { r: 0.08 });
+      line(g, S.inert, [[30.6, 1.8, 4.0], [30.6, s * 2.4, 4.05], W(R(4.2) - 0.6, s * 4.2, 0.12), ...span(a => R(a) - 0.6, 4.2, 20, s, 0.14)]);
+    }
+    equip(g, 'vanne', [24.8, 0, 3.7], S.feed.c, "Vanne d'intercommunication", "Elle relie les lignes d'alimentation des deux moteurs. Ouverte, un moteur peut puiser dans l'aile opposée, par exemple pour rééquilibrer les ailes.", { r: 0.12 });
+    const cpl = W(F(13) - 0.25, 13, -0.3);
+    equip(g, 'boite', cpl, S.refuel.c, 'Coupleur de remplissage', "L'avitailleur branche son flexible sous l'aile. Une galerie distribue ensuite le carburant aux trois réservoirs. Position indicative.", { s: [0.35, 0.3, 0.2] });
+    line(g, S.refuel, [cpl, W(F(13) + 0.5, 13), ...span(a => F(a) + 0.5, 13, CR, 1), [25.3, 0, 3.95], ...span(a => F(a) + 0.5, CR, 17, -1)]);
+    line(g, S.apu, [[24.8, -0.5, 3.7], [26, -2.5, 4.05], [31, -2.3, 4.05], [45, -1.9, 4.0], [52, -1.4, 4.2], [56.5, -0.7, 5.3], [60.6, -0.3, 6.0], [61.3, -0.25, 6.1]]);
+    equip(g, 'vanne', [60.4, -0.3, 5.97], S.apu.c, "Vanne d'arrêt de l'APU", "Elle coupe l'arrivée de carburant à l'APU. La protection incendie la ferme aussi.", { r: 0.09 });
+    equip(g, 'boite', [36.6, 1.85, 2.65], S.inert.c, "Modules de séparation d'air", "L'air comprimé traverse des faisceaux de fibres creuses : l'oxygène s'échappe à travers leur paroi, et il reste un gaz riche en azote. Envoyé dans les réservoirs, il empêche les vapeurs de kérosène de s'enflammer.", { s: [1.5, 0.5, 0.4] });
+    line(g, S.inert, [[36.0, 1.85, 2.7], [33.5, 2.3, 3.6], [31.2, 2.1, 4.0], [30.6, 1.8, 4.0], [29.6, 1.2, 3.98]]);
+    return S;
+  }
+  function air(g) {
+    const S = mkSys([{ id: 'bleed', nom: 'Air chaud prélevé (moteurs, APU)', c: '#ff7a3d', r: 0.07 }, { id: 'pack', nom: 'Air frais sortant des packs', c: '#3fd0ff', r: 0.08 },
+      { id: 'dist', nom: 'Distribution en cabine', c: '#8fe3ff', r: 0.06 }, { id: 'recirc', nom: 'Air recirculé', c: '#b7a6ff', r: 0.05, v: 0.6 }]);
+    for (const [s] of SIDES) {
+      line(g, S.bleed, [[25.5, s * (EY + 0.45), 3.05], [25.9, s * EY, 3.6], ...up(s), W(F(EY) - 0.45, s * EY, -0.05), ...span(a => F(a) - 0.45, EY - 0.4, CR + 0.1, s, -0.05), [23.9, s * 2.5, 3.3], [23.4, s * 2.05, 2.8]]);
+      equip(g, 'vanne', [25.5, s * (EY + 0.45), 3.05], S.bleed.c, 'Prises de prélèvement', "L'air est pris sur le compresseur du moteur, à deux étages différents selon le régime : assez de pression au ralenti, pas trop à pleine poussée.", { r: 0.1 });
+      equip(g, 'boite', [27.3, s * EY, 4.3], S.bleed.c, 'Échangeur du mât (prérefroidisseur)', "L'air prélevé sort à plusieurs centaines de degrés. Il est refroidi vers 200 °C par de l'air de la soufflante avant d'entrer dans l'aile.", { s: [0.7, 0.35, 0.3] });
+      line(g, S.pack, [[21.2, s * 2.02, 3.1], [21.7, s * 1.4, 3.6], [22.3, s * 0.35, 3.75]]);
+      line(g, S.dist, [[22.3, s * 0.35, 3.75], [22.3, s * 2.3, 4.2], [22.3, s * 2.75, 5.4], [22.3, s * 2.2, 6.8], [22.3, s * 1.15, 7.35]]);
+      line(g, S.dist, [[22.3, s * 1.15, 7.35], [12, s * 1.15, 7.35], [7.5, s * 1.0, 7.0], [5, s * 0.7, 6.6], [3.6, s * 0.5, 6.1]]);
+      line(g, S.dist, [[22.3, s * 1.15, 7.35], [44, s * 1.15, 7.35], [50, s * 1.05, 7.2], [53, s * 0.9, 6.9]]);
+      line(g, S.recirc, [[19.5, s * 2.5, 4.4], [20.3, s * 1.6, 3.85], [21.6, s * 0.6, 3.75], [22.3, s * 0.35, 3.75]]);
+      equip(g, 'pompe', [20.3, s * 1.6, 3.85], S.recirc.c, 'Ventilateur de recirculation', "Une partie de l'air de la cabine est reprise sous le plancher, filtrée (filtres HEPA) et renvoyée au mélangeur. On prélève ainsi moins d'air sur les moteurs.");
+    }
+    equip(g, 'boite', [22.3, 0, 3.75], S.pack.c, 'Mélangeur', "L'air frais des deux packs s'y mélange à l'air recirculé. Des réchauffeurs ajustent ensuite la température zone par zone.", { s: [0.6, 0.9, 0.5] });
+    line(g, S.bleed, [[23.6, -2.0, 3.15], [23.6, 0, 3.2], [23.6, 2.0, 3.15]]);
+    equip(g, 'vanne', [23.6, 0, 3.2], S.bleed.c, "Vanne d'intercommunication", "Normalement fermée : chaque moteur alimente son pack. Ouverte, un seul moteur ou l'APU peut alimenter les deux packs.", { r: 0.11 });
+    line(g, S.bleed, [[61.4, 0.25, 6.0], [58, 0.9, 5.5], [54.2, 1.7, 4.6], [50, 2.3, 4.1], [36, 2.6, 4.1], [30.4, 2.75, 4.2], [24.6, 2.5, 3.6], [23.6, 2.0, 3.15]]);
+    for (const [x, y, t] of [[11, -0.9, 'avant'], [45.5, 0.9, 'arrière']]) equip(g, 'vanne', [x, y, 2.05], S.dist.c, `Vanne de régulation de pression (${t})`, "En s'ouvrant plus ou moins, elle laisse sortir l'air et règle la pression de la cabine. L'altitude cabine reste vers 6 000 ft en croisière. Position indicative.", { r: 0.14 });
+    return S;
+  }
+  function electrique(g) {
+    const S = mkSys([{ id: 'ac', nom: 'Alternatif 230 V à fréquence variable', c: '#ffd84a', r: 0.04 }, { id: 'apu', nom: "Générateur de l'APU", c: '#ffb04a', r: 0.035 },
+      { id: 'sec', nom: 'Secours (éolienne, batteries)', c: '#ff5d6c', r: 0.035 }, { id: 'dc', nom: 'Continu 28 V', c: '#8cff6b', r: 0.03 }]);
+    for (const [s] of SIDES) for (const [k, xg] of [[0, 25.0], [1, 25.9]]) {
+      const yg = s < 0 ? -EY - 0.38 : EY + 0.38, d = k ? 0.09 : -0.09;
+      equip(g, 'pompe', [xg, yg, 1.6], S.ac.c, 'Générateur à fréquence variable (VFG)', "Deux générateurs par moteur, entraînés par le boîtier d'accessoires. Ils n'ont pas de régulateur de vitesse : leur fréquence suit le régime du moteur. C'est plus simple et plus léger qu'un alternateur à vitesse constante.");
+      line(g, S.ac, [[xg, yg, 1.6], [25.5 + d, s * (EY + 1.0), 2.4], [25.5 + d, s * (EY + 0.75), 3.3], [26.1 + d, s * EY, 3.8], ...up(s).map(p => [p[0] + d, p[1], p[2] + 0.12]), W(F(EY) - 0.2 + d, s * EY, 0.05),
+        ...span(a => F(a) - 0.2 + d, EY - 0.4, CR, s, 0.05), [24.0 + d, s * 2.2, 4.0], [18, s * (1.7 + k * 0.15), 4.0], [9.5, s * (1.2 + k * 0.15), 3.95], [8.0, s * 1.0, 3.6]]);
+    }
+    for (const s of [-1, 1]) equip(g, 'boite', [7.6, s * 1.0, 3.5], S.ac.c, 'Cœur électrique', "Deux centres de distribution séparés, un par côté. Ils répartissent le courant vers les barres, délestent les charges en cas de panne et protègent les circuits par des disjoncteurs électroniques.", { s: [0.9, 0.35, 0.7] });
+    line(g, S.apu, [[61.0, 0.35, 6.1], [57, 0.6, 6.6], [53, 0.6, 7.3], [30, 0.6, 7.45], [10, 0.6, 7.3], [8.6, 0.8, 6.0], [8.4, 1.0, 4.2], [7.9, 1.0, 3.7]]);
+    equip(g, 'pompe', [61.05, 0.32, 6.08], S.apu.c, "Démarreur-générateur de l'APU", "Il lance l'APU, puis produit du courant alternatif. Au sol, il remplace le groupe de parc ; en vol, il peut remplacer un générateur en panne.");
+    line(g, S.sec, [[37.3, -1.95, 2.55], [35.6, -2.4, 3.9], [24, -2.0, 4.0], [10, -1.4, 3.95], [8.0, -1.0, 3.5]]);
+    equip(g, 'pompe', [37.2, -1.95, 2.55], S.sec.c, 'Génératrice de la RAT', "Si toute la génération est perdue, l'éolienne sort dans le vent relatif et alimente les barres essentielles : commandes de vol, instruments, une partie de l'avionique.");
+    line(g, S.dc, [[6.7, 1.05, 2.97], [7.0, 1.0, 3.2], [7.5, 1.0, 3.4]]);
+    line(g, S.dc, [[7.6, 1.0, 3.6], [6.2, 0.6, 4.1], [4.6, 0.5, 4.6], [3.4, 0.3, 5.0]]);
+    equip(g, 'boite', [8.4, 0, 3.4], S.dc.c, 'Transformateurs et redresseurs', "Le réseau principal est en 230 V alternatif. Des autotransformateurs en tirent le 115 V des équipements classiques, et des transfo-redresseurs le 28 V continu.", { s: [0.4, 1.2, 0.5] });
+    equip(g, 'boite', [5.6, 0.75, 2.3], S.ac.c, 'Prises de parc', "Au sol, un groupe électrique s'y branche pour alimenter l'avion moteurs et APU arrêtés.", { s: [0.4, 0.3, 0.12] });
+    return S;
+  }
+  function hydraulique(g) {
+    const S = mkSys([{ id: 'v', nom: 'Circuit vert', c: '#2bd47d', r: 0.04 }, { id: 'j', nom: 'Circuit jaune', c: '#ffd84a', r: 0.04 }, { id: 'e', nom: 'Alimentation électrique des actionneurs (EHA, EBHA)', c: '#ff8a5c', r: 0.028, v: 1.4 }]);
+    const K = [[S.v, -1, 0.07], [S.j, 1, -0.07]];
+    for (const [sys, sb, dz] of K) {
+      const yb = sb * 2.2, bache = [31.45, yb, 3.3];
+      equip(g, 'bouteille', bache, sys.c, `Bâche du circuit ${sys === S.v ? 'vert' : 'jaune'}`, "Réserve de fluide, maintenue sous pression pour que les pompes ne cavitent pas. Le fluide est un ester-phosphate, difficile à enflammer.", { r: 0.2, l: 0.5 });
+      for (const [s] of SIDES) {
+        const yp = s * (EY - 0.3 * sb * s);
+        equip(g, 'pompe', [25.45, yp, 1.55], sys.c, 'Pompe entraînée par le moteur', "Chaque moteur entraîne deux pompes, une pour le circuit vert et une pour le jaune. Les deux circuits restent donc sous pression même avec un seul moteur. Pression : 5 000 psi, soit environ 345 bar.");
+        line(g, sys, [[25.45, yp, 1.55], [25.6, s * (EY - 0.95) , 2.2 + dz], [25.8, s * (EY - 0.8), 3.3 + dz], [26.4, s * EY, 3.85 + dz], ...up(s).map(p => [p[0], p[1], p[2] + dz]), W(R(EY) - 0.25, s * EY, dz),
+          ...span(a => R(a) - 0.25, EY - 0.3, CR + 0.2, s, dz), [31.2, s * 2.6, 3.75 + dz], [31.45, yb, 3.75 + dz], bache]);
+        // desserte des gouvernes le long du longeron arrière
+        line(g, sys, [bache, [32.0, yb, 3.6 + dz], [32.2, s * 2.7, 3.8 + dz], ...span(a => R(a) + 0.3, CR + 0.2, 27.5, s, dz)], 0.03);
+      }
+      line(g, sys, [bache, [35.4, yb * 0.5, 4.0 + dz], [50, sb * 0.6, 4.05 + dz], [54.3, sb * 0.5, 4.6 + dz], [57.5, sb * 0.35, 5.7 + dz], [60.3, sb * 0.3, 6.3 + dz], [61.9, sb * 2.4, 6.45], [63.6, sb * 5.4, 6.75]], 0.03);
+      line(g, sys, [[60.3, sb * 0.3, 6.3 + dz], [61.0, sb * 0.05, 9.2], [62.4, sb * 0.05, 11.8]], 0.03);
+      equip(g, 'pompe', [32.5, yb, 3.3], sys.c, 'Pompe électrique', "Elle met le circuit en pression au sol, moteurs arrêtés, pour la maintenance ou l'ouverture des portes de soute.");
+    }
+    line(g, S.j, [[31.45, 2.2, 3.3], [30.5, 1.6, 4.05], [12, 0.9, 4.0], [5.4, 0.3, 3.6], [4.3, 0.1, 2.7]], 0.03);
+    for (const s of [-1, 1]) line(g, S.v, [[31.45, -2.2, 3.3], [32.2, s * 3.6, 3.5], [32.35, s * 5.2, 3.2], [32.7, s * 5.3, 1.6]], 0.03);
+    equip(g, 'bouteille', [33.6, 0.5, 3.6], S.v.c, 'Accumulateur de freinage', "Réserve de fluide sous pression, poussée par de l'azote. Elle permet quelques freinages et le frein de parc sans aucune pompe.", { r: 0.12, l: 0.45 });
+    const act = (n, sys, t, d) => { const m = hingeMid(n); if (m) equip(g, 'verin', [[m[0] - 0.55, m[1], m[2] - 0.05], [m[0] + 0.1, m[1], m[2]]], sys.c, t, d, { r: 0.06 }); return m; };
+    for (const [s, sd] of SIDES) {
+      act(`ailerons_${sd}_1`, S.v, 'Servocommande d\'aileron', "Vérin hydraulique asservi : un tiroir dose le fluide selon l'ordre électrique du calculateur de commandes de vol.");
+      const m = act(`ailerons_${sd}_2`, S.e, "Actionneur électro-hydrostatique (EHA)", "Il reçoit du courant, pas du fluide sous pression : un moteur électrique entraîne sa propre petite pompe, qui pousse le vérin. C'est la troisième voie, indépendante des circuits vert et jaune.");
+      if (m) line(g, S.e, [[8.0, s * 1.0, 3.55], [24, s * 2.3, 4.1], [31.5, s * 2.9, 3.9], ...span(a => R(a) + 0.5, CR + 0.3, 27.6, s, 0.12), [m[0] - 0.5, m[1], m[2] + 0.1]]);
+      for (const i of [1, 4, 7]) act(`spoilers_${sd}_${i}`, i === 4 ? S.j : S.v, 'Vérin de spoiler', "Chaque spoiler a son vérin. Les spoilers sont répartis entre les circuits : la perte d'un circuit n'en prive qu'une partie.");
+      equip(g, 'verin', [[61.6, s * 4.6, 6.6], [62.6, s * 4.8, 6.68]], (s < 0 ? S.v : S.j).c, 'Servocommande de profondeur', "Chaque gouverne de profondeur a une servocommande hydraulique et un actionneur à alimentation électrique.", { r: 0.07 });
+      equip(g, 'verin', [[62.3, s * 6.2, 6.76], [63.3, s * 6.4, 6.84]], S.e.c, 'Actionneur électro-hydrostatique (EHA)', "Actionneur de secours de la profondeur, alimenté en électricité.", { r: 0.07 });
+    }
+    line(g, S.e, [[8.0, 0.6, 3.6], [30, 0.4, 4.1], [54, 0.3, 4.7], [58, 0.2, 5.9], [61.4, 0.15, 6.5], [62.4, 5.9, 6.78]]);
+    line(g, S.e, [[61.4, 0.15, 6.5], [62.4, -5.9, 6.78]]); line(g, S.e, [[61.4, 0.15, 6.5], [62.2, 0.1, 10.0], [63.6, 0.1, 13.8]]);
+    for (const [z, sys, t] of [[9.2, S.v, 'Servocommande de direction'], [11.8, S.j, 'Servocommande de direction'], [13.8, S.e, 'Actionneur de secours à alimentation électrique (EBHA)']])
+      equip(g, 'verin', [[60.4 + (z - 7.75) * 0.597, 0.08, z], [61.3 + (z - 7.75) * 0.597, 0.08, z]], sys.c, t, "La gouverne de direction a plusieurs actionneurs alimentés par des sources différentes. L'EBHA fonctionne normalement sur l'hydraulique et bascule sur l'électricité en cas de perte du circuit.", { r: 0.07 });
+    return S;
+  }
+  function incendie(g) {
+    const S = mkSys([{ id: 'det', nom: 'Boucles de détection', c: '#ff3b3b', r: 0.03, v: 0.5 }, { id: 'ext', nom: 'Extinction', c: '#ffb3a1', r: 0.035 }]);
+    for (const [s] of SIDES) {
+      for (const [x, r] of [[23.9, 1.62], [25.2, 0.85], [27.2, 1.05]]) torus(g, S.det.c, [x, s * EY, EZ], r, 0.03, 'Boucle de détection incendie', "Capteur en forme de tube qui fait le tour d'une zone du moteur. Chauffé, il change de pression ou de résistance et déclenche l'alarme feu. Chaque zone a deux boucles : il faut que les deux réagissent, pour éviter les fausses alarmes.");
+      for (const d of [-0.16, 0.16]) { const b = [29.2, s * EY + d, 4.55];
+        equip(g, 'bouteille', b, S.ext.c, "Bouteille d'extinction moteur", "Deux bouteilles d'agent extincteur par moteur, logées dans le mât. Le pilote tire la poignée feu : le moteur est isolé (carburant, air, hydraulique, électricité), puis il percute une bouteille, et la seconde si le feu persiste.", { r: 0.13, l: 0.3 });
+        line(g, S.ext, [b, [28.0, s * EY + d, 4.3], [26.4, s * EY + d, 3.75], [25.4, s * EY + d * 4, 3.3]]); }
+    }
+    torus(g, S.det.c, [62.1, 0, 6.18], 0.5, 0.03, "Boucle de détection de l'APU", "Au sol, si l'APU prend feu sans personne à bord, il s'arrête et son extincteur se déclenche automatiquement.");
+    equip(g, 'bouteille', [60.5, 0.4, 6.05], S.ext.c, "Bouteille d'extinction de l'APU", "Une bouteille, dans le compartiment juste devant la cloison pare-feu.", { r: 0.12, l: 0.25 }); line(g, S.ext, [[60.5, 0.4, 6.05], [61.6, 0.3, 6.4]]);
+    for (const [x, y] of [[24.6, 1.2], [24.6, 1.6]]) equip(g, 'bouteille', [x, y, 4.0], S.ext.c, "Bouteilles d'extinction des soutes", "Une première bouteille se vide d'un coup pour étouffer le feu. Une seconde se vide lentement, à travers un diaphragme, pour garder la soute inerte pendant des heures, le temps de se dérouter.", { r: 0.14, l: 0.4 });
+    line(g, S.ext, [[24.6, 1.4, 4.05], [20, 1.0, 4.14], [9, 1.0, 4.14]]); line(g, S.ext, [[24.6, 1.4, 4.05], [30.4, 2.7, 4.15], [35.8, 1.2, 4.14], [47.8, 1.0, 4.14], [50.8, 0.8, 4.12]]);
+    for (const x of [10.5, 15, 19.5, 23, 37, 41.5, 46, 49.8]) equip(g, 'boite', [x, -0.6, 4.1], S.det.c, 'Détecteur de fumée de soute', "Détecteur optique : il réagit aux particules de fumée, pas à la chaleur. Les soutes ne sont pas accessibles en vol, d'où une détection et une extinction automatiques.", { s: [0.22, 0.22, 0.08] });
+    return S;
+  }
+  function oxygene(g) {
+    const S = mkSys([{ id: 'eq', nom: "Équipage (oxygène gazeux)", c: '#8cff6b', r: 0.028 }, { id: 'pax', nom: 'Passagers', c: '#c8ff9e', r: 0.03, v: 0.5 }]);
+    line(g, S.eq, [[8.25, -0.88, 3.9], [7.6, -1.5, 4.05], [5.6, -1.5, 4.1], [4.6, -1.3, 4.6], [3.9, -1.25, 5.0]]);
+    line(g, S.eq, [[4.6, -1.3, 4.6], [4.5, 0, 4.4], [4.6, 1.3, 4.6], [3.9, 1.25, 5.0]]);
+    equip(g, 'vanne', [8.25, -0.88, 3.95], S.eq.c, 'Détendeur', "Il abaisse la pression des bouteilles avant la distribution vers le poste.", { r: 0.07 });
+    for (const y of [-1.25, 1.25]) equip(g, 'boite', [3.85, y, 5.02], S.eq.c, 'Masque à pose rapide', "Rangé dans un boîtier à côté de chaque pilote. Il se met d'une main en moins de 5 secondes, couvre le nez et la bouche et peut délivrer de l'oxygène pur sous pression.", { s: [0.25, 0.14, 0.2] });
+    for (const s of [-1, 1]) for (const y of [2.0, 0.35]) line(g, S.pax, [[8.5, s * y, 6.12], [30, s * y, 6.12], [50.5, s * Math.min(y, 1.7), 6.12]]);
+    for (const x of [12, 22, 30, 42, 48]) equip(g, 'boite', [x, -2.0, 6.1], S.pax.c, 'Boîtier de masques passagers', "Au-dessus de chaque rangée, sous les coffres à bagages. Si l'altitude cabine dépasse environ 14 000 ft, les trappes s'ouvrent et les masques tombent. Tirer sur le masque déclenche l'arrivée d'oxygène.", { s: [0.5, 0.25, 0.1] });
+    return S;
+  }
+  function eau(g) {
+    const S = mkSys([{ id: 'pot', nom: 'Eau potable', c: '#4c8dff', r: 0.03 }, { id: 'use', nom: 'Eaux usées (aspiration)', c: '#9c8c6a', r: 0.04, v: 0.7 }]);
+    const LAV = [5.7, 19.7, 38.1, 51.0];
+    line(g, S.pot, [[51.8, -0.62, 4.1], [50.5, -1.7, 4.05], [38.1, -1.9, 4.05], [19.7, -1.9, 4.05], [5.7, -1.4, 4.05]]);
+    line(g, S.use, [[5.7, 1.4, 4.05], [19.7, 1.9, 4.02], [38.1, 1.9, 4.02], [50.5, 1.7, 4.02], [51.8, 0.62, 4.1]]);
+    for (const x of LAV) { line(g, S.pot, [[x, -Math.min(1.9, x < 10 ? 1.4 : 1.9), 4.05], [x, -Math.min(2.0, x < 10 ? 1.4 : 2.0), 5.0]], 0.022);
+      line(g, S.use, [[x, Math.min(2.0, x < 10 ? 1.4 : 2.0), 4.9], [x, Math.min(1.9, x < 10 ? 1.4 : 1.9), 4.02]], 0.03);
+      equip(g, 'boite', [x, Math.min(2.0, x < 10 ? 1.4 : 2.0), 4.75], S.use.c, 'Toilettes à dépression', "La chasse ouvre un clapet : la différence de pression entre la cabine et le réservoir aspire le contenu de la cuvette avec très peu d'eau.", { s: [0.4, 0.4, 0.4] }); }
+    equip(g, 'pompe', [51.2, 0.62, 4.15], S.use.c, 'Générateur de vide', "Au sol et à basse altitude, la différence de pression ne suffit pas : une turbine crée la dépression dans les réservoirs d'eaux usées.");
+    equip(g, 'boite', [49.6, 0, 2.75], S.pot.c, 'Panneau de service', "Sous le fuselage arrière : remplissage de l'eau potable et vidange des eaux usées par des camions. Position indicative.", { s: [0.6, 0.5, 0.12] });
+    line(g, S.pot, [[49.6, -0.2, 2.8], [50.8, -0.5, 3.3], [51.6, -0.62, 3.5]], 0.025); line(g, S.use, [[51.6, 0.62, 3.5], [50.8, 0.5, 3.3], [49.6, 0.2, 2.8]], 0.035);
+    for (const x of [14, 40]) equip(g, 'verin', [[x, 0.5, 1.95], [x + 0.25, 0.5, 1.6]], S.pot.c, 'Mât de drainage chauffé', "L'eau des lavabos est rejetée dehors par de petits mâts chauffés, pour ne pas geler sur le fuselage.", { r: 0.035 });
+    return S;
+  }
+  return { carburant, air, electrique, hydraulique, incendie, oxygene, eau };
+}
+
+const BUILD = A.AV.id === 'a350' ? a350Circuits() : { carburant, air, electrique, hydraulique, incendie, oxygene, eau };
 window.__buildCircuit = (k, g) => BUILD[k] ? BUILD[k](g) : null;
 window.__circuitTick = (dt, rm) => { if (!rm) for (const t of texs) t.t.offset.x -= dt * 0.9 * t.v; };
 };
@@ -1473,7 +2097,7 @@ modes.circuits = {
     side.innerHTML = `<h2>Circuits</h2><div class="sub">Coche un ou plusieurs circuits. Le bouton i ouvre la fiche du circuit.</div><div class="list">` +
       Object.entries(CIRCUITS).map(([k, c]) => `<label class="switch item" data-c="${k}"><input type="checkbox" ${activeC.has(k) ? 'checked' : ''}><i style="background:${c.couleur};width:10px;height:10px;border-radius:50%"></i><span class="grow">${c.nom}</span><button class="ib" data-i="${k}" title="Afficher la fiche">i</button></label>`).join('') +
       `</div><div id="cLeg"></div><label class="switch" style="margin-top:8px"><input type="checkbox" id="cEq" ${showEq ? 'checked' : ''}> Équipements (pompes, vannes, vérins…)</label>
-      <div class="foot">Les tuyauteries suivent les vrais cheminements : longerons avant et arrière, mâts, dessous du plancher, plafond cabine. Les lignes défilent dans le sens du flux. Survole ou clique un équipement pour sa description. Positions simplifiées.</div>`;
+      <div class="foot">${A.AV.circNote ?? 'Les tuyauteries suivent les vrais cheminements : longerons avant et arrière, mâts, dessous du plancher, plafond cabine. Les lignes défilent dans le sens du flux. Survole ou clique un équipement pour sa description. Positions simplifiées.'}</div>`;
     side.querySelectorAll('[data-c]').forEach(el => {
       const k = el.dataset.c, cb = el.querySelector('input');
       cb.onchange = () => { cb.checked ? activeC.add(k) : activeC.delete(k); refresh(); };
@@ -1494,7 +2118,7 @@ function refresh() {
   const s = new Set(); for (const k of activeC) for (const n of CIRCUITS[k].composants) s.add(n);
   state.dim = s.size ? s : null; for (const n of fired) A.setModeEm(n, null); fired = activeC.has('incendie') ? [...CIRCUITS.incendie.composants] : [];
   applyLook();
-  for (const n of ['moteur_G', 'moteur_D', 'mat_reacteur_G', 'mat_reacteur_D']) if (parts[n] && activeC.size) A.setOpacity(n, 0.3); // voir les lignes dans la nacelle et le mât
+  for (const n of ['moteur_G', 'moteur_D', 'mat_reacteur_G', 'mat_reacteur_D']) if (parts[n] && activeC.size) A.setOpacity(n, A.AV.skinWing ? 0.18 : 0.3); // voir les lignes dans la nacelle et le mât
 }
 function showC(k) {
   const c = CIRCUITS[k]; info.classList.remove('hidden');
@@ -1504,17 +2128,18 @@ function showC(k) {
 }
 
 // ================= STRUCTURE =================
-const MATS = { alu2000: ['Aluminium série 2000', 0x5aa9ff], alu7000: ['Aluminium série 7000', 0xb07cff], composite: ['Composite', 0x3ee08b], titane: ['Titane / superalliages', 0x3fe0d0], acier: ['Acier haute résistance', 0xd0d4da], verre: ['Verre / acrylique', 0x9fd6ff] };
+const SG = A.AV.struct ?? {};
+const MATS = SG.MATS ?? { alu2000: ['Aluminium série 2000', 0x5aa9ff], alu7000: ['Aluminium série 7000', 0xb07cff], composite: ['Composite', 0x3ee08b], titane: ['Titane / superalliages', 0x3fe0d0], acier: ['Acier haute résistance', 0xd0d4da], verre: ['Verre / acrylique', 0x9fd6ff] };
 const TYPES = { primaire: ['Primaire', 0xff5d6c], secondaire: ['Secondaire', 0xffb84d], 'non travaillante': ['Non travaillante', 0x8e98a8], 'équipement': ['Équipement', 0x4c6a8c] };
-const PMAT = { fuselage: 'alu2000', radome: 'composite', karman: 'composite', cone_arriere: 'alu2000', aile: 'alu7000', becs: 'alu2000', volets: 'composite', ailerons: 'composite', spoilers: 'composite', sharklet: 'composite', derive: 'composite', gouverne_direction: 'composite', plan_horizontal: 'composite', gouverne_profondeur: 'composite', moteur: 'titane', mat_reacteur: 'titane', train_avant: 'acier', train_principal: 'acier', poste_pilotage: 'verre', int_fond_pressurisation: 'alu2000', int_reservoir_central: 'alu7000', int_plancher_cabine: 'composite' };
-const SMAT = { cadre: 'alu7000', lisse: 'alu2000', longeron: 'alu7000', nervure: 'alu7000', plancher: 'alu7000' };
+const PMAT = SG.PMAT ?? { fuselage: 'alu2000', radome: 'composite', karman: 'composite', cone_arriere: 'alu2000', aile: 'alu7000', becs: 'alu2000', volets: 'composite', ailerons: 'composite', spoilers: 'composite', sharklet: 'composite', derive: 'composite', gouverne_direction: 'composite', plan_horizontal: 'composite', gouverne_profondeur: 'composite', moteur: 'titane', mat_reacteur: 'titane', train_avant: 'acier', train_principal: 'acier', poste_pilotage: 'verre', int_fond_pressurisation: 'alu2000', int_reservoir_central: 'alu7000', int_plancher_cabine: 'composite' };
+const SMAT = SG.SMAT ?? { cadre: 'alu7000', lisse: 'alu2000', longeron: 'alu7000', nervure: 'alu7000', plancher: 'alu7000' };
 const STYPE = { cadre: 'primaire', lisse: 'secondaire', longeron: 'primaire', nervure: 'primaire', plancher: 'secondaire' };
 let colorBy = 'type', sGroup = null; const sObjs = { cadre: [], lisse: [], longeron: [], nervure: [], plancher: [] };
 const lerp = (a, b, t) => a + (b - a) * t;
 function interp(xs, ys, x) { if (x <= xs[0]) return ys[0]; for (let i = 1; i < xs.length; i++) if (x <= xs[i]) return lerp(ys[i - 1], ys[i], (x - xs[i - 1]) / (xs[i] - xs[i - 1])); return ys.at(-1); }
-const FX = [0.9, 2, 4, 6, 8, 28, 31, 34, 36, 37.3], HW = [0.55, 1.53, 1.89, 1.98, 2.03, 1.92, 1.65, 1.05, 0.77, 0.4], ZC = [3.3, 3.58, 3.8, 3.9, 3.9, 3.9, 4.33, 4.6, 4.75, 4.95], RZ = [0.55, 1.6, 1.95, 2.06, 2.08, 2.06, 1.57, 1.17, 0.94, 0.45];
+const FX = SG.FX ?? [0.9, 2, 4, 6, 8, 28, 31, 34, 36, 37.3], HW = SG.HW ?? [0.55, 1.53, 1.89, 1.98, 2.03, 1.92, 1.65, 1.05, 0.77, 0.4], ZC = SG.ZC ?? [3.3, 3.58, 3.8, 3.9, 3.9, 3.9, 4.33, 4.6, 4.75, 4.95], RZ = SG.RZ ?? [0.55, 1.6, 1.95, 2.06, 2.08, 2.06, 1.57, 1.17, 0.94, 0.45];
 const sec = (x, th) => [x, interp(FX, HW, x) * Math.cos(th), interp(FX, ZC, x) + interp(FX, RZ, x) * Math.sin(th)];
-const LE = y => 13.05 + 0.543 * (y - 2.5), TE = y => (y < 6.5 ? 18.6 + 0.15 * (y - 2.25) : 19.2 + 0.31 * (y - 6.5)), WZ = y => 2.82 + 0.086 * (y - 2.25);
+const LE = SG.LE ?? (y => 13.05 + 0.543 * (y - 2.5)), TE = SG.TE ?? (y => (y < 6.5 ? 18.6 + 0.15 * (y - 2.25) : 19.2 + 0.31 * (y - 6.5))), WZ = SG.WZ ?? (y => 2.82 + 0.086 * (y - 2.25));
 function line(pts, kind, closed = false) {
   const g = new THREE.BufferGeometry().setFromPoints(pts.map(P)); const m = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .9 });
   const l = closed ? new THREE.LineLoop(g, m) : new THREE.Line(g, m); l.userData.struct = kind; sObjs[kind].push(l); extraPick.push(l); return l;
@@ -1525,22 +2150,24 @@ function stube(pts, kind, r) {
 }
 function buildStructure() {
   sGroup = new THREE.Group(); scene.add(sGroup);
-  const strong = [5.4, 13.85, 16.35, 18.7, 27.8, 30.0, 33.4];
-  for (let x = 1.6; x < 35.6; x += 0.533) {
-    const isS = strong.some(s => Math.abs(s - x) < 0.27), pts = [];
+  const fr = SG.frames ?? { x0: 1.6, x1: 35.6, pas: 0.533, tol: 0.27, forts: [5.4, 13.85, 16.35, 18.7, 27.8, 30.0, 33.4], lisses: 30, pasL: 0.5 };
+  const fl = SG.floor ?? { x0: 5.6, x1: 28.9, z: 3.26 }, wg = SG.wing ?? { y0: 2.0, y1: 16.9, f: [0.15, 0.62], rib0: 2.3, rib1: 16.6, ribPas: 0.68, yc: 2, r: 0.05 };
+  const ht = SG.htp ?? { y0: 0.6, y1: 6.2, le: y => 32.27 + (y - 0.8) * 0.452, te: () => 37.04, z: () => 4.95, f: [0.2, 0.65] }, fn = SG.fin ?? { z0: 5.9, z1: 11.6, le: z => 28.8 + (z - 5.9) * 1.119, te: () => 37.0, f: [0.2, 0.65] };
+  for (let x = fr.x0; x < fr.x1; x += fr.pas) {
+    const isS = fr.forts.some(s => Math.abs(s - x) < fr.tol), pts = [];
     for (let i = 0; i <= 48; i++) pts.push(sec(x, i / 48 * Math.PI * 2));
     sGroup.add(isS ? stube(pts, 'cadre', 0.045) : line(pts, 'cadre', true));
     if (isS) sObjs.cadre.at(-1).userData.fort = true;
   }
-  for (let i = 0; i < 30; i++) { const th = i / 30 * Math.PI * 2, pts = []; for (let x = 1.6; x <= 35.6; x += 0.5) pts.push(sec(x, th)); sGroup.add(line(pts, 'lisse')); }
-  for (let x = 5.6; x < 28.9; x += 0.533) { const zf = 3.26, hz = interp(FX, ZC, x), r = interp(FX, RZ, x), w = interp(FX, HW, x) * Math.sqrt(Math.max(0, 1 - ((zf - hz) / r) ** 2)); sGroup.add(line([[x, -w, zf], [x, w, zf]], 'plancher')); }
+  for (let i = 0; i < fr.lisses; i++) { const th = i / fr.lisses * Math.PI * 2, pts = []; for (let x = fr.x0; x <= fr.x1; x += fr.pasL) pts.push(sec(x, th)); sGroup.add(line(pts, 'lisse')); }
+  for (let x = fl.x0; x < fl.x1; x += fr.pas) { const zf = fl.z, hz = interp(FX, ZC, x), r = interp(FX, RZ, x), w = interp(FX, HW, x) * Math.sqrt(Math.max(0, 1 - ((zf - hz) / r) ** 2)); sGroup.add(line([[x, -w, zf], [x, w, zf]], 'plancher')); }
   for (const s of [-1, 1]) {
-    for (const f of [0.15, 0.62]) { const pts = []; for (let y = 2.0; y <= 16.9; y += 0.5) pts.push([LE(y) + f * (TE(y) - LE(y)), s * y, WZ(y)]); sGroup.add(stube(pts, 'longeron', 0.05)); }
-    for (let y = 2.3; y <= 16.6; y += 0.68) { const a = LE(y) + .15 * (TE(y) - LE(y)), b = LE(y) + .62 * (TE(y) - LE(y)); sGroup.add(line([[a, s * y, WZ(y)], [b, s * y, WZ(y)]], 'nervure')); }
-    for (const f of [0.2, 0.65]) { const pts = []; for (let y = 0.6; y <= 6.2; y += 0.4) { const le = 32.27 + (y - 0.8) * 0.452; pts.push([le + f * (37.04 - le), s * y, 4.95]); } sGroup.add(stube(pts, 'longeron', 0.03)); }
+    for (const f of wg.f) { const pts = []; for (let y = wg.y0; y <= wg.y1; y += 0.5) pts.push([LE(y) + f * (TE(y) - LE(y)), s * y, WZ(y)]); sGroup.add(stube(pts, 'longeron', wg.r)); }
+    for (let y = wg.rib0; y <= wg.rib1; y += wg.ribPas) { const a = LE(y) + wg.f[0] * (TE(y) - LE(y)), b = LE(y) + wg.f[1] * (TE(y) - LE(y)); sGroup.add(line([[a, s * y, WZ(y)], [b, s * y, WZ(y)]], 'nervure')); }
+    for (const f of ht.f) { const pts = []; for (let y = ht.y0; y <= ht.y1; y += 0.4) { const le = ht.le(y); pts.push([le + f * (ht.te(y) - le), s * y, ht.z(y)]); } sGroup.add(stube(pts, 'longeron', 0.03)); }
   }
-  for (const f of [0.15, 0.62]) { const x = LE(2) + f * (TE(2) - LE(2)); sGroup.add(stube([[x, -2, WZ(2)], [x, 0, WZ(2) - .02], [x, 2, WZ(2)]], 'longeron', 0.05)); }
-  for (const f of [0.2, 0.65]) { const pts = []; for (let z = 5.9; z <= 11.6; z += 0.4) { const le = 28.8 + (z - 5.9) * 1.119; pts.push([le + f * (37.0 - le), 0, z]); } sGroup.add(stube(pts, 'longeron', 0.03)); }
+  for (const f of wg.f) { const x = LE(wg.yc) + f * (TE(wg.yc) - LE(wg.yc)); sGroup.add(stube([[x, -wg.yc, WZ(wg.yc)], [x, 0, WZ(wg.yc) - .02], [x, wg.yc, WZ(wg.yc)]], 'longeron', wg.r)); }
+  for (const f of fn.f) { const pts = []; for (let z = fn.z0; z <= fn.z1; z += 0.4) { const le = fn.le(z); pts.push([le + f * (fn.te(z) - le), 0, z]); } sGroup.add(stube(pts, 'longeron', 0.03)); }
 }
 function paintStructure() {
   for (const k in sObjs) for (const o of sObjs[k]) {
@@ -1568,7 +2195,7 @@ modes.structure = {
       <div>${Object.values(leg).map(([n, c]) => `<span class="chip"><i style="background:${hex(c)}"></i>${n}</span>`).join('')}</div>
       <h2>Éléments</h2>${Object.keys(sObjs).map(k => `<label class="switch"><input type="checkbox" data-k="${k}" ${sObjs[k][0]?.visible !== false ? 'checked' : ''}> ${window.STRUCT_FICHES[k].titre}s</label>`).join('')}
       <h2>Notions clés</h2>${window.CONCEPTS.map(c => `<div class="card"><b>${c.t}</b><div style="font-size:12.5px;color:#c6d0de;margin-top:3px">${c.d}</div></div>`).join('')}
-      <div class="foot">Cadres tous les 53,3 cm environ (pas typique d'A320). Les cadres forts, plus épais, sont placés aux portes, au caisson central, au puits de train et aux attaches d'empennage. Géométrie schématique.</div>`;
+      <div class="foot">${SG.note ?? "Cadres tous les 53,3 cm environ (pas typique d'A320). Les cadres forts, plus épais, sont placés aux portes, au caisson central, au puits de train et aux attaches d'empennage. Géométrie schématique."}</div>`;
     side.querySelectorAll('[data-cb]').forEach(b => b.onclick = () => { colorBy = b.dataset.cb; modes.structure.enter(); });
     side.querySelectorAll('[data-k]').forEach(c => c.onchange = () => sObjs[c.dataset.k].forEach(o => o.visible = c.checked));
   },
@@ -1578,11 +2205,11 @@ modes.structure = {
 // ================= CENTRAGE =================
 const G = Object.assign({}, window.GEOMETRIE), L = window.LIMITES, CH = window.CHARGE, REF = window.REFERENCE;
 let masses = JSON.parse(JSON.stringify(window.MASSES));
-const load0 = { pax: 150, rempl: 'uniforme', soutes: [600, 900, 0], fuel: [Math.round(2 * 6925 * .75), 2 * 880, 0], methode: 'cma', ht: true, geo: 'modele' };
+const load0 = Object.assign({ rempl: 'uniforme', methode: 'cma', ht: true, geo: 'modele' }, CH.defaut ?? { pax: 150, soutes: [600, 900, 0], fuel: [Math.round(2 * 6925 * .75), 2 * 880, 0] });
 let load = JSON.parse(JSON.stringify(load0)), cGroup = null;
 const TH = y => Math.max(0.96 - 0.055 * (y - 2.25), 0.18);
 function tankX(ya, yb) { let v = 0, vx = 0; for (let y = ya; y <= yb; y += 0.05) { const le = LE(y), c = TE(y) - le, a = 0.46 * c * TH(y); v += a; vx += a * (le + 0.385 * c); } return vx / v; }
-const TANKX = [tankX(2.3, 9.3), tankX(9.4, 12.8), 15.1];
+const TANKX = CH.reservoirs.every(r => r.xg != null) ? CH.reservoirs.map(r => r.xg) : [tankX(2.3, 9.3), tankX(9.4, 12.8), 15.1];
 const ENV = L.enveloppe;
 function inEnv(pc, t) { let ins = false; for (let i = 0, j = ENV.length - 1; i < ENV.length; j = i++) { const [xi, yi] = ENV[i], [xj, yj] = ENV[j]; if ((yi > t) !== (yj > t) && pc < (xj - xi) * (t - yi) / (yj - yi) + xi) ins = !ins; } return ins; }
 function geom() {
@@ -1590,7 +2217,7 @@ function geom() {
   const at = f => Math.atan(((G.x_ba_saumon + f * ct) - (G.x_ba_emplanture + f * cr)) / s);
   let cma = 2 / 3 * cr * (1 + la + la * la) / (1 + la); const ycma = yr + s / 3 * (1 + 2 * la) / (1 + la), xcma = G.x_ba_emplanture + (ycma - yr) * Math.tan(at(0));
   const Sext = (cr + ct) * s; let Sref = Sext + 2 * yr * cr, b = 2 * yt;
-  if (load.geo === 'ref') { cma = REF.cma; Sref = REF.S; b = REF.b; }
+  if (load.geo === 'ref') { cma = REF.cma ?? cma; Sref = REF.S; b = REF.b; }
   const lam = b * b / Sref, xf25 = xcma + .25 * cma;
   const czw = 2 * Math.PI * lam / (2 + Math.sqrt(4 + lam * lam / Math.cos(at(.5)) ** 2));
   const lh = G.allongement_h, czh = 2 * Math.PI * lh / (2 + Math.sqrt(4 + lh * lh / Math.cos(G.fleche50_h * Math.PI / 180) ** 2)) * G.efficacite_h;
@@ -1644,17 +2271,17 @@ function render() {
     <span class="sub">Foyer (gradients)</span><span class="num">${fmt(g.xfg, 2)} m</span><span class="sub">Cz<sub>α</sub> voilure</span><span class="num">${fmt(g.czw, 2)} rad⁻¹</span></div>`;
   $('#dowtot').textContent = `${fmt(R.dow.m)} kg · x = ${fmt(R.dow.x, 2)} m · ${fmt(R.dow.pc, 1)} % CMA`;
   chart(R); draw3D(R);
-  CH.reservoirs.forEach((r, i) => { const f = load.fuel[i] / r.cap, ns = i === 0 ? ['int_reservoir_interieur_G', 'int_reservoir_interieur_D'] : i === 1 ? ['int_reservoir_exterieur_G', 'int_reservoir_exterieur_D'] : ['int_reservoir_central'];
+  CH.reservoirs.forEach((r, i) => { const f = load.fuel[i] / r.cap, ns = r.parts ?? (i === 0 ? ['int_reservoir_interieur_G', 'int_reservoir_interieur_D'] : i === 1 ? ['int_reservoir_exterieur_G', 'int_reservoir_exterieur_D'] : ['int_reservoir_central']);
     for (const n of ns) { A.setModeEm(n, 0xff9f1a, f * .8); A.setOpacity(n, .25 + .75 * f); } });
   CH.soutes.forEach((s, i) => { const n = ['int_soute_avant', 'int_soute_arriere', 'int_soute_vrac'][i], f = Math.min(1, (load.soutes[i] + (i < 2 ? R.mb * (i ? .6 : .4) : 0)) / s.max); A.setModeEm(n, 0x6f8fc4, f * .7); A.setOpacity(n, .2 + .8 * f); });
 }
 function chart(R) {
   const cv = $('#chart'); if (!cv) return; const dpr = devicePixelRatio, W = cv.clientWidth, H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr;
   const c = cv.getContext('2d'); c.scale(dpr, dpr); c.font = '11px Inter'; const pad = { l: 38, r: 10, t: 12, b: 26 };
-  const x0 = 0, x1 = 60, y0 = 38, y1 = 82, X = v => pad.l + (v - x0) / (x1 - x0) * (W - pad.l - pad.r), Y = v => H - pad.b - (v - y0) / (y1 - y0) * (H - pad.t - pad.b);
+  const CA = L.chart ?? { y0: 38, y1: 82, g0: 40, g1: 80, pas: 10 }, x0 = 0, x1 = 60, y0 = CA.y0, y1 = CA.y1, X = v => pad.l + (v - x0) / (x1 - x0) * (W - pad.l - pad.r), Y = v => H - pad.b - (v - y0) / (y1 - y0) * (H - pad.t - pad.b);
   c.strokeStyle = '#24324a'; c.fillStyle = '#8fa0b8'; c.lineWidth = 1;
   for (let v = 0; v <= 60; v += 10) { c.beginPath(); c.moveTo(X(v), Y(y0)); c.lineTo(X(v), Y(y1)); c.stroke(); c.fillText(v + '%', X(v) - 8, H - 9); }
-  for (let v = 40; v <= 80; v += 10) { c.beginPath(); c.moveTo(X(x0), Y(v)); c.lineTo(X(x1), Y(v)); c.stroke(); c.fillText(v + ' t', 4, Y(v) + 4); }
+  for (let v = CA.g0; v <= CA.g1; v += CA.pas) { c.beginPath(); c.moveTo(X(x0), Y(v)); c.lineTo(X(x1), Y(v)); c.stroke(); c.fillText(v + ' t', 4, Y(v) + 4); }
   c.fillStyle = 'rgba(53,212,138,.12)'; c.strokeStyle = '#35d48a'; c.beginPath(); ENV.forEach(([p, t], i) => i ? c.lineTo(X(p), Y(t)) : c.moveTo(X(p), Y(t))); c.closePath(); c.fill(); c.stroke();
   const xf = (R.g.xf - R.g.xcma) / R.g.cma * 100;
   c.fillStyle = 'rgba(76,195,255,.13)'; c.fillRect(X(xf - L.ms_max), Y(y1), X(xf - L.ms_min) - X(xf - L.ms_max), Y(y0) - Y(y1));
@@ -1668,7 +2295,7 @@ function lab(txt, cl) { const d = document.createElement('div'); d.className = '
 function draw3D(R) {
   if (cGroup) { scene.remove(cGroup); cGroup.traverse(o => { o.geometry?.dispose(); if (o.isCSS2DObject) o.element.remove(); }); }
   cGroup = new THREE.Group(); scene.add(cGroup);
-  const g = R.g, s = -1, zw = y => 3.45 + 0.075 * (y - 2);
+  const g = R.g, s = -1, zw = y => (G.zw0 ?? 3.45) + (G.zwk ?? 0.075) * (y - 2);
   const L3 = (pts, col, dash) => { const geo = new THREE.BufferGeometry().setFromPoints(pts.map(P)); const m = dash ? new THREE.LineDashedMaterial({ color: col, dashSize: .35, gapSize: .2, depthTest: false, transparent: true }) : new THREE.LineBasicMaterial({ color: col, depthTest: false, transparent: true }); const l = new THREE.Line(geo, m); if (dash) l.computeLineDistances(); l.renderOrder = 9; cGroup.add(l); return l; };
   const yr = g.yr, yt = g.yt, rle = G.x_ba_emplanture, rte = G.x_bf_emplanture, tle = G.x_ba_saumon, tte = G.x_bf_saumon;
   L3([[rle, s * yr, zw(yr)], [tle, s * yt, zw(yt)], [tte, s * yt, zw(yt)], [rte, s * yr, zw(yr)], [rle, s * yr, zw(yr)]], 0xe6edf7);
@@ -1685,7 +2312,7 @@ function draw3D(R) {
   for (const x of [G.x_train_avant, G.x_train_principal]) L3([[x, -1.5, 0.02], [x, 1.5, 0.02]], 0x9aa4b2);
   const mid = new THREE.Object3D(); mid.position.copy(P([g.xcma + g.cma / 2, s * yc, z + .4])); mid.add(lab(`CMA = ${fmt(g.cma, 2)} m`, 'c')); cGroup.add(mid);
 }
-const CENT_DIM = ['int_reservoir_central', 'int_reservoir_interieur_G', 'int_reservoir_interieur_D', 'int_reservoir_exterieur_G', 'int_reservoir_exterieur_D', 'int_soute_avant', 'int_soute_arriere', 'int_soute_vrac', 'int_cabine_passagers', 'int_plancher_cabine', 'train_avant', 'train_principal_G', 'train_principal_D', 'moteur_G', 'moteur_D'];
+const CENT_DIM = ['int_reservoir_aile_G', 'int_reservoir_aile_D', 'int_reservoir_central', 'int_reservoir_interieur_G', 'int_reservoir_interieur_D', 'int_reservoir_exterieur_G', 'int_reservoir_exterieur_D', 'int_soute_avant', 'int_soute_arriere', 'int_soute_vrac', 'int_cabine_passagers', 'int_plancher_cabine', 'train_avant', 'train_principal_G', 'train_principal_D', 'moteur_G', 'moteur_D'];
 function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); }
 modes.centrage = {
   enter() {
@@ -1693,23 +2320,23 @@ modes.centrage = {
     const geoIn = (k, lb) => `<label class="inp"><span>${lb}</span><input data-g="${k}" type="number" step="0.01" value="${G[k]}"></label>`;
     side.innerHTML = `<h2>Centrage</h2><div class="sub">OG = Σ mᵢ·dᵢ / Σ mᵢ · MS = (OF − OG) / CMA. Distances mesurées depuis le nez.</div>
      <div id="cres"></div><h2>Diagramme masse / centrage</h2><canvas id="chart" class="chart" role="img" aria-label="Diagramme masse centrage"></canvas>
-     <div class="foot" style="margin-top:4px">Polygone vert : enveloppe indicative (allure typique A320). Bande bleue : marge statique de 0 à 3 %.</div>
+     <div class="foot" style="margin-top:4px">Polygone vert : enveloppe indicative (${L.note ?? 'allure typique A320'}). Bande bleue : marge statique de 0 à 3 %.</div>
      <h2>Construction du foyer</h2>
      <div class="row" style="gap:6px;margin-bottom:6px"><button class="btn ${load.methode === 'cma' ? 'pri' : ''}" data-m="cma">25 % de la CMA</button><button class="btn ${load.methode === 'grad' ? 'pri' : ''}" data-m="grad">Gradients Czα</button></div>
      ${load.methode === 'grad' ? `<label class="switch"><input id="ht" type="checkbox" ${load.ht ? 'checked' : ''}> Inclure l'empennage horizontal</label>` : ''}
-     <div class="row" style="gap:6px;margin-bottom:6px"><button class="btn ${load.geo === 'modele' ? 'pri' : ''}" data-geo="modele">Géométrie du modèle</button><button class="btn ${load.geo === 'ref' ? 'pri' : ''}" data-geo="ref">Référence A320</button></div>
-     <div class="card" style="font-size:12.5px;color:#c6d0de">Méthode graphique tracée sur l'aile gauche : on prolonge la corde d'emplanture de c<sub>s</sub> de chaque côté et la corde du saumon de c<sub>e</sub>. Les deux diagonales se croisent à y<sub>CMA</sub>. ${load.geo === 'ref' ? 'En mode référence, la CMA (4,19 m), la surface (122,6 m²) et l\'envergure (34,10 m) sont celles d\'Airbus ; seule la position vient de la construction.' : 'Les cotes viennent du modèle 3D et restent modifiables.'}</div>
+     <div class="row" style="gap:6px;margin-bottom:6px"><button class="btn ${load.geo === 'modele' ? 'pri' : ''}" data-geo="modele">Géométrie du modèle</button><button class="btn ${load.geo === 'ref' ? 'pri' : ''}" data-geo="ref">Référence ${REF.nom ?? 'A320'}</button></div>
+     <div class="card" style="font-size:12.5px;color:#c6d0de">Méthode graphique tracée sur l'aile gauche : on prolonge la corde d'emplanture de c<sub>s</sub> de chaque côté et la corde du saumon de c<sub>e</sub>. Les deux diagonales se croisent à y<sub>CMA</sub>. ${load.geo === 'ref' ? (REF.texte ?? 'En mode référence, la CMA (4,19 m), la surface (122,6 m²) et l\'envergure (34,10 m) sont celles d\'Airbus ; seule la position vient de la construction.') : 'Les cotes viennent du modèle 3D et restent modifiables.'}</div>
      ${geoIn('y_emplanture', 'y emplanture (m)')}${geoIn('x_ba_emplanture', 'x BA emplanture')}${geoIn('x_bf_emplanture', 'x BF emplanture')}${geoIn('y_saumon', 'y saumon')}${geoIn('x_ba_saumon', 'x BA saumon')}${geoIn('x_bf_saumon', 'x BF saumon')}
      <div id="cgeo"></div>
      <h2>Chargement</h2>
-     <label class="ctl">Passagers <b id="vpax">${load.pax}</b></label><input class="slider" id="pax" type="range" min="0" max="150" value="${load.pax}" aria-label="Passagers">
+     <label class="ctl">Passagers <b id="vpax">${load.pax}</b></label><input class="slider" id="pax" type="range" min="0" max="${CH.rangees * CH.par_rangee}" value="${load.pax}" aria-label="Passagers">
      <div class="row" style="gap:4px;margin:4px 0">${[['uniforme', 'Répartis'], ['avant', "Par l'avant"], ['arrière', "Par l'arrière"]].map(([r, t]) => `<button class="btn ${load.rempl === r ? 'pri' : ''}" data-r="${r}">${t}</button>`).join('')}</div>
      ${CH.soutes.map((s, i) => `<label class="ctl">${s.nom} (fret) <b id="vs${i}">${fmt(load.soutes[i])} kg</b></label><input class="slider" data-s="${i}" type="range" min="0" max="${s.max}" step="50" value="${load.soutes[i]}" aria-label="${s.nom}">`).join('')}
      ${CH.reservoirs.map((r, i) => `<label class="ctl">${r.nom} <b id="vf${i}">${fmt(load.fuel[i])} L</b></label><input class="slider" data-fu="${i}" type="range" min="0" max="${r.cap}" step="50" value="${load.fuel[i]}" aria-label="${r.nom}">`).join('')}
      <h2>Devis de masse (DOW)</h2><div class="sub" id="dowtot"></div>
      <table class="mass"><tr><td></td><td class="sub">kg</td><td class="sub">x (m)</td></tr>${masses.map((r, i) => `<tr><td class="n">${r.nom}</td><td style="width:64px"><input data-i="${i}" data-k="m" value="${r.m}" aria-label="Masse ${r.nom}"></td><td style="width:52px"><input data-i="${i}" data-k="x" value="${r.x}" aria-label="Position ${r.nom}"></td></tr>`).join('')}</table>
      <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn" id="save">Enregistrer (JSON)</button><button class="btn" id="open">Ouvrir…</button><button class="btn" id="csv">Exporter CSV</button><button class="btn" id="reset">Réinitialiser</button><input id="file" type="file" accept=".json,application/json" hidden></div>
-     <div class="foot">Masses par poste : estimations d'ordre de grandeur pour une DOW d'environ 44,3 t, à remplacer par tes valeurs. Passagers à 84 kg, bagages de 15 kg répartis 40 % en soute avant et 60 % en soute arrière. Centre de gravité des réservoirs de voilure calculé sur leur volume. Charge du train avant : règle usuelle de conception 8 à 15 %, vérifiée sur DOW, ZFW et TOW.</div>`;
+     <div class="foot">${REF.pied ?? "Masses par poste : estimations d'ordre de grandeur pour une DOW d'environ 44,3 t, à remplacer par tes valeurs. Passagers à 84 kg, bagages de 15 kg répartis 40 % en soute avant et 60 % en soute arrière. Centre de gravité des réservoirs de voilure calculé sur leur volume. Charge du train avant : règle usuelle de conception 8 à 15 %, vérifiée sur DOW, ZFW et TOW."}</div>`;
     const re = () => render();
     side.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { load.methode = b.dataset.m; modes.centrage.enter(); });
     side.querySelectorAll('[data-geo]').forEach(b => b.onclick = () => { load.geo = b.dataset.geo; modes.centrage.enter(); });
@@ -1721,11 +2348,11 @@ modes.centrage = {
     side.querySelectorAll('input[data-fu]').forEach(i => i.oninput = () => { load.fuel[+i.dataset.fu] = +i.value; $('#vf' + i.dataset.fu).textContent = fmt(+i.value) + ' L'; re(); });
     side.querySelectorAll('table.mass input').forEach(i => i.oninput = () => { masses[+i.dataset.i][i.dataset.k] = +i.value.replace(',', '.') || 0; re(); });
     $('#reset').onclick = () => { masses = JSON.parse(JSON.stringify(window.MASSES)); Object.assign(G, window.GEOMETRIE); load = JSON.parse(JSON.stringify(load0)); modes.centrage.enter(); };
-    $('#save').onclick = () => download('centrage_A320.json', JSON.stringify({ version: 1, masses, load, geometrie: G }, null, 2), 'application/json');
+    $('#save').onclick = () => download('centrage_' + (REF.nom ?? 'A320') + '.json', JSON.stringify({ version: 1, masses, load, geometrie: G }, null, 2), 'application/json');
     $('#open').onclick = () => $('#file').click();
     $('#file').onchange = async e => { try { const d = JSON.parse(await e.target.files[0].text()); if (d.masses) masses = d.masses; if (d.load) load = Object.assign(JSON.parse(JSON.stringify(load0)), d.load); if (d.geometrie) Object.assign(G, d.geometrie); modes.centrage.enter(); } catch (err) { alert('Fichier illisible : ' + err.message); } };
     $('#csv').onclick = () => { const R = compute(); const rows = [['Poste', 'Masse (kg)', 'x (m)', 'Moment (kg.m)'], ...masses.map(r => [r.nom, r.m, r.x, (r.m * r.x).toFixed(0)]), [], ['DOW', R.dow.m.toFixed(0), R.dow.x.toFixed(3)], ['ZFW', R.zfw.m.toFixed(0), R.zfw.x.toFixed(3)], ['TOW', R.tow.m.toFixed(0), R.tow.x.toFixed(3)], [], ['CMA (m)', R.g.cma.toFixed(3)], ['x BA CMA (m)', R.g.xcma.toFixed(3)], ['Foyer (m)', R.g.xf.toFixed(3)], ['Centrage TOW (% CMA)', R.tow.pc.toFixed(1)], ['Marge statique TOW (%)', R.tow.ms.toFixed(1)]];
-      download('centrage_A320.csv', '﻿' + rows.map(r => r.join(';')).join('\n'), 'text/csv'); };
+      download('centrage_' + (REF.nom ?? 'A320') + '.csv', '﻿' + rows.map(r => r.join(';')).join('\n'), 'text/csv'); };
     applyLook(); render(); A.setView('dessus');
   },
   leave() { if (cGroup) { scene.remove(cGroup); cGroup.traverse(o => { if (o.isCSS2DObject) o.element.remove(); }); cGroup = null; } for (const n of CENT_DIM) A.setModeEm(n, null); }
@@ -1785,7 +2412,7 @@ modes.performances = {
       ${fld('S', 'Surface S (m²)', 0.1)}${fld('b', 'Envergure b (m)', 0.1)}${fld('czmax', 'Cz max lisse', 0.05)}${fld('czmax_ld', 'Cz max atterrissage', 0.05)}
       ${fld('sfc', 'Conso. spécifique (kg/N/h)', 0.001)}${fld('carbu', 'Carburant consommé (t)', 0.5)}${fld('vc', 'VC (kt EAS)', 5)}${fld('vd', 'VD (kt EAS)', 5)}
       <button class="btn" id="preset" style="margin-top:6px">Valeurs par défaut</button>
-      <div class="foot">Valeurs par défaut : ordres de grandeur pour un A320neo, à ajuster. Distance de Breguet sans réserves ni montée ni descente.</div>`;
+      <div class="foot">Valeurs par défaut : ordres de grandeur pour un ${A.AV.nom}, à ajuster. Distance de Breguet sans réserves ni montée ni descente.</div>`;
     const re = () => { const r = perf(), at = r.at;
       $('#pres').innerHTML = `<div class="res">
         <div class="k"><small>Vitesse vraie</small><b>${fmt(r.V * 3.6)} km/h</b></div><div class="k"><small>Vitesse (kt)</small><b>${fmt(r.V / 0.514444)} kt</b></div>
@@ -1816,7 +2443,7 @@ const interp = (pts, x) => { if (x <= pts[0][0]) return pts[0][1]; for (let i = 
 // ---------- définitions (a = axe vers l'arrière depuis le plan de soufflante, r = rayon, en mètres) ----------
 const E = {
   leap: {
-    nom: 'CFM LEAP-1A', sous: 'Turbofan double corps, double flux, entraînement direct',
+    nom: 'CFM LEAP-1A', court: 'LEAP-1A', sous: 'Turbofan double corps, double flux, entraînement direct',
     nacelle: { outer: [[-0.86, 0.95], [-0.78, 1.07], [-0.4, 1.15], [0.3, 1.17], [1.0, 1.1], [1.66, 0.88]], inner: [[-0.86, 0.95], [-0.72, 0.99], [-0.3, 1.01], [0, 1.0], [0.6, 0.98], [1.2, 0.92], [1.66, 0.86]] },
     spinner: [[-0.4, 0.001], [-0.32, 0.12], [-0.16, 0.25], [0, 0.33], [0.12, 0.36]],
     cowlOuter: [[0.3, 0.52], [0.6, 0.6], [1.2, 0.64], [2.0, 0.6], [2.8, 0.5], [3.0, 0.47]],
@@ -1842,7 +2469,7 @@ const E = {
     specs: [['Diamètre de soufflante', '1,98 m'], ['Taux de dilution', '11:1'], ['Compression globale', '40:1 (50:1 en haut de montée)'], ['Architecture', '1 soufflante + 3 BP + 10 HP / 2 HP + 7 BP'], ['Chambre', 'TAPS II'], ['Poussée', '109 à 156 kN'], ['Longueur', '3,33 m'], ['Masse max.', '3 153 kg']]
   },
   rise: {
-    nom: 'CFM RISE (Open Fan)', sous: 'Soufflante non carénée à calage variable, cœur compact',
+    nom: 'CFM RISE (Open Fan)', court: 'CFM RISE', sous: 'Soufflante non carénée à calage variable, cœur compact',
     nacelle: null,
     spinner: [[-0.95, 0.001], [-0.75, 0.25], [-0.4, 0.48], [0, 0.56], [0.45, 0.6]],
     cowlOuter: [[0.45, 0.66], [0.8, 0.82], [1.6, 0.86], [2.8, 0.78], [3.8, 0.55], [4.1, 0.48]],
@@ -1866,8 +2493,38 @@ const E = {
       { id: 'lpt', a: 2.85, r: 0.4, t: 'Turbine BP rapide', txt: 'Grâce au réducteur, elle tourne vite : moins d\'étages, plus compacte. Testée plus de 1 000 heures en 2026.', T: '' },
       { id: 'nozzle', a: 4.3, r: 0.3, t: 'Tuyère primaire', txt: 'Le flux chaud ne fournit qu\'une petite part de la poussée : l\'essentiel vient de la soufflante.', T: '' }],
     specs: [['Diamètre de soufflante', '3,65 à 3,96 m'], ['Poussée (démonstrateur)', '≈ 133 kN (30 000 lbf)'], ['Consommation', '> 20 % de moins que le LEAP (objectif)'], ['Soufflante', 'Composite, calage variable'], ['En aval', 'Aubes fixes (OGV)'], ['Calendrier', 'Essais au sol et en vol avant 2030'], ['Pales / étages', 'Indicatifs (non publiés)']]
+  },
+  trent: {
+    nom: 'Rolls-Royce Trent XWB-84', court: 'Trent XWB-84', sous: 'Turbofan triple corps, double flux, à grand taux de dilution',
+    nacelle: { outer: [[-1.6, 1.56], [-1.45, 1.78], [-0.7, 1.93], [0.6, 1.96], [2.0, 1.86], [3.3, 1.5]], inner: [[-1.6, 1.56], [-1.35, 1.6], [-0.5, 1.56], [0, 1.52], [1.0, 1.5], [2.2, 1.43], [3.3, 1.46]] },
+    spinner: [[-0.75, 0.001], [-0.6, 0.18], [-0.3, 0.36], [0, 0.46], [0.2, 0.5]],
+    cowlOuter: [[0.55, 0.78], [1.0, 0.92], [2.0, 1.0], [3.4, 1.03], [4.4, 1.08], [4.95, 1.04]],
+    casing: [[0.55, 0.74], [0.9, 0.72], [1.9, 0.56], [2.0, 0.5], [2.72, 0.42], [2.78, 0.56], [3.2, 0.58], [3.32, 0.56], [3.5, 0.62], [3.78, 0.7], [4.8, 0.98], [4.95, 0.98]],
+    hub: [[0.2, 0.5], [0.9, 0.5], [1.9, 0.42], [2.0, 0.36], [2.72, 0.33], [2.78, 0.36], [3.2, 0.38], [3.32, 0.42], [3.78, 0.5], [4.8, 0.62], [4.95, 0.62]],
+    plug: [[4.95, 0.62], [5.6, 0.35], [6.1, 0.001]],
+    fan: { a: 0, n: 22, r0: 0.47, r1: 1.49, chord: 0.5, twist: 0.9, color: 0x2d3440 },
+    ogv: { a: 0.98, n: 44, r0: 0.96, r1: 1.5, chord: 0.2 },
+    rows: [
+      { id: 'ipc', spin: 'ip', a0: 0.92, a1: 1.88, n: 8, color: 0x9fb4c8 }, { id: 'hpc', spin: 'hp', a0: 2.03, a1: 2.7, n: 6, color: 0x7fa0d8 },
+      { id: 'hpt', spin: 'hp', a0: 3.22, a1: 3.32, n: 1, color: 0xe0603a }, { id: 'ipt', spin: 'ip', a0: 3.36, a1: 3.62, n: 2, color: 0xd88a4a }, { id: 'lpt', spin: 'lp', a0: 3.68, a1: 4.78, n: 6, color: 0xc7a37a }],
+    spinK: { lp: 2.2, ip: 6, hp: -9 }, fs: { aStart: -2.9, aEndCold: 6.4, aEndCore: 7.4, cold: 0.7, size: 0.04, count: 4600, vCold: a => (a < 0 ? 1.6 : a < 3.3 ? 1.45 : 2.3), k: 1.6 }, cam: [6.4, 1.8, 2.3],
+    comb: [2.76, 3.2], gear: null, Tmap: [[-3, 288], [0.4, 300], [0.9, 335], [1.9, 560], [2.7, 950], [3.18, 1850], [3.33, 1500], [3.62, 1280], [4.8, 850], [9, 800]],
+    sections: [
+      { id: 'inlet', a: -1.2, r: 1.1, t: "Entrée d'air", txt: "Ralentit et homogénéise l'air avant la soufflante. Sa lèvre est dégivrée à l'air chaud.", T: '288 K · 1,0 bar' },
+      { id: 'fan', a: 0.0, r: 1.35, t: 'Soufflante', txt: "22 aubes creuses en titane à large corde, sur 3 m de diamètre. Elle produit l'essentiel de la poussée : 9,6 fois plus d'air passe par le flux froid que par le cœur. Elle est entraînée par la turbine basse pression, à 2 700 tr/min au plus.", T: 'Taux de compression ≈ 1,5 · débit ≈ 1 440 kg/s' },
+      { id: 'bypass', a: 2.0, r: 1.25, t: 'Flux secondaire (froid)', txt: "Air comprimé par la soufflante seule, puis éjecté par la tuyère secondaire. Les aubes fixes derrière la soufflante redressent l'écoulement. L'inverseur de poussée agit sur ce flux.", T: '≈ 335 K · ≈ 1,5 bar' },
+      { id: 'ipc', a: 1.4, r: 0.6, t: 'Compresseur IP', txt: "8 étages sur le corps intermédiaire, entraînés par la turbine IP. C'est la particularité des Trent : un troisième arbre, entre le corps basse pression et le corps haute pression, laisse chaque compresseur tourner à son meilleur régime.", T: '≈ 560 K · ≈ 8 bar · jusqu\'à 8 200 tr/min' },
+      { id: 'hpc', a: 2.36, r: 0.42, t: 'Compresseur HP', txt: "6 étages entraînés par la turbine HP. En sortie, l'air a été comprimé 50 fois depuis l'entrée d'air. Le corps HP tourne en sens inverse des deux autres.", T: '≈ 950 K · ≈ 50 bar · jusqu\'à 12 600 tr/min' },
+      { id: 'comb', a: 2.98, r: 0.47, t: 'Chambre de combustion', txt: "Chambre annulaire à 20 injecteurs. Le kérosène y brûle à pression presque constante. Seule une partie de l'air sert à la combustion ; le reste refroidit les parois et dilue les gaz.", T: '≈ 1 850 K en sortie (ordre de grandeur)' },
+      { id: 'hpt', a: 3.27, r: 0.48, t: 'Turbine HP', txt: "Un seul étage, le plus sollicité du moteur : les gaz y sont plus chauds que la température de fusion du métal. Les aubes monocristallines sont creuses, refroidies par de l'air du compresseur et protégées par une barrière thermique.", T: '≈ 1 500 K en sortie' },
+      { id: 'ipt', a: 3.49, r: 0.56, t: 'Turbine IP', txt: "2 étages qui entraînent le compresseur IP. Les Trent précédents n'en avaient qu'un.", T: '≈ 1 280 K en sortie' },
+      { id: 'lpt', a: 4.25, r: 0.75, t: 'Turbine BP', txt: "6 étages qui entraînent la soufflante par l'arbre central. Il faut beaucoup d'étages parce qu'elle tourne lentement, à la vitesse de la soufflante.", T: '≈ 850 K · ≈ 1,6 bar' },
+      { id: 'nozzle', a: 5.5, r: 0.55, t: 'Tuyère primaire (flux chaud)', txt: "Détend les gaz du cœur. Le cône d'éjection guide l'écoulement.", T: '≈ 800 K en sortie' }],
+    specs: [['Diamètre de soufflante', '3,00 m (22 aubes)'], ['Taux de dilution', '9,6:1'], ['Compression globale', '50:1'], ['Architecture', '1 soufflante + 8 IP + 6 HP / 1 HP + 2 IP + 6 BP'], ['Chambre', 'annulaire, 20 injecteurs'], ['Poussée au décollage', '375 kN (84 200 lbf)'], ['Longueur', '5,81 m'], ['Masse à sec', '7 277 kg'], ['Régimes max BP / IP / HP', '2 700 / 8 200 / 12 600 tr/min']]
   }
 };
+E.trent.flowCold = (a, f) => { if (a < 0.55) return lerp(0.8, 1.47, f); if (a <= 3.3) return lerp(interp(E.trent.cowlOuter, a), interp(E.trent.nacelle.inner, a), 0.12 + f * 0.76);
+  const r0 = lerp(interp(E.trent.cowlOuter, 3.3), 1.46, 0.12 + f * 0.76); return Math.max(interp(E.trent.cowlOuter, Math.min(a, 4.95)) + 0.03, r0 * (1 - 0.03 * (a - 3.3))); };
 E.leap.flowCold = (a, f) => { // flux secondaire
   if (a < 0.3) return lerp(0.56, 0.97, f); if (a <= 1.66) return lerp(interp(E.leap.cowlOuter, a), interp(E.leap.nacelle.inner, a), 0.12 + f * 0.76);
   const r0 = lerp(interp(E.leap.cowlOuter, 1.66), 0.86, 0.12 + f * 0.76); return r0 * (1 - 0.04 * (a - 1.66)); };
@@ -1905,7 +2562,7 @@ function stageRows(e, row, cut) {
   const g = new THREE.Group(), mat = M(row.color, { metalness: 0.7, roughness: 0.35 });
   for (let i = 0; i < row.n; i++) {
     const a = lerp(row.a0, row.a1, (i + 0.5) / row.n), r0 = interp(e.hub, a) + 0.005, r1 = interp(e.casing, a) - 0.005, n = 28;
-    const rot = blades({ a, n, r0, r1, chord: Math.max(0.025, (row.a1 - row.a0) / row.n * 0.45), twist: 0.6 }, mat, cut, e, cut ? null : (row.id === 'hpc' || row.id === 'hpt' ? 'hp' : 'lp'));
+    const rot = blades({ a, n, r0, r1, chord: Math.max(0.025, (row.a1 - row.a0) / row.n * 0.45), twist: 0.6 }, mat, cut, e, cut ? null : (row.spin ?? (row.id === 'hpc' || row.id === 'hpt' ? 'hp' : 'lp')));
     g.add(rot);
     const disk = lathe([[a - 0.012, 0.06], [a - 0.012, r0], [a + 0.012, r0], [a + 0.012, 0.06]], M(0x6b7684), cut, 36); g.add(disk);
   }
@@ -1929,6 +2586,7 @@ function buildEngine(key, cut) {
   comb.userData.glow = true; g.add(comb);
   const shaftLP = lathe([[-0.1, 0.06], [e.plug[0][0], 0.06], [e.plug[0][0], 0.001]], M(0x5c6672), cut, 24); g.add(shaftLP);
   const hp0 = e.rows[1].a0, hp1 = e.rows[2].a1; g.add(lathe([[hp0, 0.1], [hp1, 0.1], [hp1, 0.075], [hp0, 0.075]], M(0x7b6a5a), cut, 24));
+  if (e.rows[3]?.spin === 'ip') g.add(lathe([[e.rows[0].a0, 0.073], [e.rows[3].a1, 0.073], [e.rows[3].a1, 0.062], [e.rows[0].a0, 0.062]], M(0x5f7f9a), cut, 24));   // arbre intermédiaire (triple corps)
   if (e.gear) { const gr = lathe([[e.gear[0], 0.1], [e.gear[0], 0.3], [e.gear[1], 0.3], [e.gear[1], 0.1]], M(0xd2b04a, { metalness: 0.8, roughness: 0.3 }), cut, 36); g.add(gr); }
   root.userData = { key, inner: g };
   return root;
@@ -1937,16 +2595,16 @@ function buildEngine(key, cut) {
 // ---------- flux ----------
 function flowSystem(key, count) {
   const e = E[key], g = new THREE.Group(); g.rotation.z = -Math.PI / 2;
-  const aStart = key === 'rise' ? -2.6 : -1.7, aEndCold = key === 'rise' ? 5.6 : 3.8, aEndCore = key === 'rise' ? 6 : 4.4;
+  const fs = e.fs ?? {}, aStart = fs.aStart ?? (key === 'rise' ? -2.6 : -1.7), aEndCold = fs.aEndCold ?? (key === 'rise' ? 5.6 : 3.8), aEndCore = fs.aEndCore ?? (key === 'rise' ? 6 : 4.4);
   const N = count, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), st = [];
-  for (let i = 0; i < N; i++) { const cold = i < N * (key === 'rise' ? 0.72 : 0.62); st.push({ cold, f: Math.random(), a: lerp(aStart, cold ? aEndCold : aEndCore, Math.random()), th: -(0.05 + Math.random() * (SECTOR - 0.1)), j: Math.random() }); }
+  for (let i = 0; i < N; i++) { const cold = i < N * (fs.cold ?? (key === 'rise' ? 0.72 : 0.62)); st.push({ cold, f: Math.random(), a: lerp(aStart, cold ? aEndCold : aEndCore, Math.random()), th: -(0.05 + Math.random() * (SECTOR - 0.1)), j: Math.random() }); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const mat = new THREE.PointsMaterial({ size: key === 'rise' ? 0.045 : 0.026, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, toneMapped: false, sizeAttenuation: true });
+  const mat = new THREE.PointsMaterial({ size: fs.size ?? (key === 'rise' ? 0.045 : 0.026), vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, toneMapped: false, sizeAttenuation: true });
   const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.renderOrder = 5; g.add(pts);
   const STOPS = [[288, [0.30, 0.76, 1]], [420, [0.48, 0.9, 0.8]], [650, [1, 0.88, 0.4]], [900, [1, 0.72, 0.3]], [1300, [1, 0.45, 0.18]], [1900, [1, 0.2, 0.1]]];
   const tcol = T => { for (let i = 1; i < STOPS.length; i++) if (T <= STOPS[i][0]) { const t = (T - STOPS[i - 1][0]) / (STOPS[i][0] - STOPS[i - 1][0]); return STOPS[i - 1][1].map((c, k) => lerp(c, STOPS[i][1][k], t)); } return STOPS.at(-1)[1]; };
-  const vCore = a => a < e.rows[0].a0 ? 1.0 : a < e.comb[0] ? 0.55 : a < e.comb[1] ? 0.45 : a < e.plug[0][0] ? 1.2 : 2.2;
-  const vCold = a => key === 'rise' ? (a < 0 ? 0.9 : 1.25) : (a < 0 ? 1.0 : a < 1.66 ? 0.9 : 1.5);
+  const vCore = a => (fs.k ?? 1) * (a < e.rows[0].a0 ? 1.0 : a < e.comb[0] ? 0.55 : a < e.comb[1] ? 0.45 : a < e.plug[0][0] ? 1.2 : 2.2);
+  const vCold = fs.vCold ?? (a => key === 'rise' ? (a < 0 ? 0.9 : 1.25) : (a < 0 ? 1.0 : a < 1.66 ? 0.9 : 1.5));
   g.userData.tick = (dt, speed) => {
     for (let i = 0; i < N; i++) { const p = st[i];
       p.a += dt * speed * (p.cold ? vCold(p.a) : vCore(p.a)) * (0.85 + 0.3 * p.j);
@@ -1964,12 +2622,12 @@ let V = null;
 function openViewer(key) {
   if (!V) {
     const box = document.createElement('div'); box.id = 'eng'; document.body.appendChild(box);
-    box.innerHTML = `<div class="eng-top"><div class="eng-tabs"><button data-e="leap">LEAP-1A</button><button data-e="rise">CFM RISE</button></div><div class="eng-title"></div><button class="close" aria-label="Fermer" id="engClose">×</button></div>
+    box.innerHTML = `<div class="eng-top"><div class="eng-tabs">${(A.AV.engines ?? ['leap', 'rise']).map(k => `<button data-e="${k}">${E[k].court}</button>`).join('')}</div><div class="eng-title"></div><button class="close" aria-label="Fermer" id="engClose">×</button></div>
       <div class="eng-body"><div class="eng-view"><div class="eng-legend"><span><i style="background:#73c2ff"></i>Flux froid</span><span><i style="background:linear-gradient(90deg,#4cc3ff,#ffe066,#ff7a2e,#ff3319)"></i>Flux chaud (288 K → 1 800 K)</span></div></div>
       <aside class="eng-side"><div class="row" style="gap:6px;flex-wrap:wrap"><label class="switch"><input type="checkbox" id="eFlow" checked> Flux</label><label class="switch"><input type="checkbox" id="eLab" checked> Étiquettes</label><label class="switch"><input type="checkbox" id="eSpin" checked> Rotation</label></div>
       <label class="ctl">Vitesse <b id="eSpdV">1×</b></label><input class="slider" id="eSpd" type="range" min="0.1" max="2" step="0.05" value="1">
       <div id="eInfo"></div><h2>Caractéristiques</h2><div id="eSpecs" class="eng-kv"></div>
-      <div class="foot">Coupe schématique aux trois quarts. Températures et pressions : ordres de grandeur au décollage, pas des données constructeur. Pour le RISE, nombre de pales et d'étages indicatif.</div></aside></div>`;
+      <div class="foot">Coupe schématique aux trois quarts. Températures et pressions : ordres de grandeur au décollage, pas des données constructeur. ${A.AV.engines ? '' : "Pour le RISE, nombre de pales et d'étages indicatif."}</div></aside></div>`;
     const view = box.querySelector('.eng-view');
     const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.toneMapping = THREE.ACESFilmicToneMapping; view.prepend(r.domElement);
     const lab = new A.CSS2DRenderer(); lab.domElement.style.cssText = 'position:absolute;inset:0;pointer-events:none'; view.appendChild(lab.domElement);
@@ -1988,7 +2646,7 @@ function openViewer(key) {
     let last = performance.now();
     const loop = t => { requestAnimationFrame(loop); if (!V.run) { last = t; return; } const dt = Math.min(0.05, (t - last) / 1000); last = t; ctl.update();
       const spin = $('#eSpin').checked;
-      V.eng?.traverse(o => { if (o.userData.spin && spin) o.rotation.y += dt * V.speed * (o.userData.spin === 'hp' ? 9 : 4) * (V.key === 'rise' && o.userData.spin === 'lp' ? 0.35 : 1); if (o.userData.glow) o.material.emissiveIntensity = 0.8 + 0.25 * Math.sin(t / 90); });
+      V.eng?.traverse(o => { if (o.userData.spin && spin) o.rotation.y += dt * V.speed * (E[V.key].spinK?.[o.userData.spin] ?? (o.userData.spin === 'hp' ? 9 : 4)) * (V.key === 'rise' && o.userData.spin === 'lp' ? 0.35 : 1); if (o.userData.glow) o.material.emissiveIntensity = 0.8 + 0.25 * Math.sin(t / 90); });
       V.flow?.userData.tick(dt, V.speed * 1.6); r.render(sc, cam); lab.render(sc, cam); };
     requestAnimationFrame(loop);
   }
@@ -2001,10 +2659,10 @@ function load(key) {
   for (const o of [V.eng, V.flow]) if (o) { V.sc.remove(o); o.traverse(x => { x.geometry?.dispose(); }); }
   V.labels.forEach(l => { V.sc.remove(l); l.element.remove(); }); V.labels = [];
   V.eng = buildEngine(key, true); V.sc.add(V.eng);
-  V.flow = flowSystem(key, key === 'rise' ? 4200 : 3600); V.flow.visible = $('#eFlow').checked; V.sc.add(V.flow);
+  V.flow = flowSystem(key, e.fs?.count ?? (key === 'rise' ? 4200 : 3600)); V.flow.visible = $('#eFlow').checked; V.sc.add(V.flow);
   for (const s of e.sections) { const d = document.createElement('button'); d.className = 'lbl3d eng-lbl'; d.textContent = s.t; d.onclick = () => info(s);
     const o = new A.CSS2DObject(d); o.position.set(s.a, s.r * Math.cos(0.3), s.r * Math.sin(0.3) + 0.02); o.visible = $('#eLab').checked; V.sc.add(o); V.labels.push(o); }
-  const len = key === 'rise' ? 5.6 : 4.2, mid = key === 'rise' ? 1.4 : 1.0, R = key === 'rise' ? 2.3 : 1.3;
+  const [len, mid, R] = e.cam ?? (key === 'rise' ? [5.6, 1.4, 2.3] : [4.2, 1.0, 1.3]);
   V.cam.position.set(mid - len * 0.55, R * 1.6, R * (V.view.clientWidth < 700 ? 5.2 : 3.6)); V.ctl.target.set(mid, 0, 0); V.ctl.update();
   $('#eSpecs').innerHTML = e.specs.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
   info(e.sections[1]);
@@ -2059,11 +2717,12 @@ const naca4 = (m, p, t) => ({
 const supercrit = t => ({   // forme indicative : bord d'attaque épais, extrados plat, cambrure arrière (« aft loading »)
   yt: x => 5 * t * (0.2969 * Math.sqrt(x) - 0.1260 * x - 0.3516 * x * x + 0.2843 * x ** 3 - 0.1036 * x ** 4) * (1 + 0.32 * Math.sin(PI * x) * x),
   yc: x => 0.085 * x * (1 - x) * (0.15 + 1.6 * x * x) });
+const WV = A.AV.wingView ?? { avion: "l'A320", sweep: 25, b: 34.1, S: 122.6, M: 0.78, shark: "Les sharklets réduisent encore les tourbillons marginaux (environ 4 % de carburant en moins)." };
 const PROFILS = {
-  a320: { nom: "Profil type de l'A320 (supercritique, forme indicative)", mk: tc => supercrit(tc), a1: 15.5 },
+  a320: { nom: `Profil type de ${WV.avion} (supercritique, forme indicative)`, mk: tc => supercrit(tc), a1: 15.5 },
   n2412: { nom: 'NACA 2412', mk: () => naca4(0.02, 0.4, 0.12), a1: 15.2 },
   n0012: { nom: 'NACA 0012', mk: () => naca4(0, 0.4, 0.12), a1: 11.6 } };
-const STATIONS = { root: { nom: 'Emplanture', c: 6.1, tc: 0.152 }, kink: { nom: 'Cassure (au droit du moteur)', c: 4.1, tc: 0.12 }, tip: { nom: 'Saumon', c: 1.55, tc: 0.108 } };
+const STATIONS = WV.stations ?? { root: { nom: 'Emplanture', c: 6.1, tc: 0.152 }, kink: { nom: 'Cassure (au droit du moteur)', c: 4.1, tc: 0.12 }, tip: { nom: 'Saumon', c: 1.55, tc: 0.108 } };
 const CONFS = { lisse: { nom: 'Lisse (croisière)', ds: 0, df: 0, ext: 0 }, c1: { nom: 'Becs sortis (CONF 1)', ds: 18, df: 0, ext: 0 }, full: { nom: 'Becs et volets sortis (FULL)', ds: 27, df: 40, ext: 0.12 } };
 
 function contour(sh, conf, n = 64) {
@@ -2157,7 +2816,7 @@ const kirch = f => ((1 + Math.sqrt(f)) / 2) ** 2;
 const cfMixed = (Re, xt) => { const Rt = Math.max(1, Re * xt); return xt >= 1 ? 1.328 / Math.sqrt(Re) : 0.074 / Re ** 0.2 - (0.074 * Rt ** 0.8 - 1.328 * Math.sqrt(Rt)) / Re; };
 
 // ---------- état ----------
-const st = { prof: 'a320', sta: 'kink', conf: 'lisse', alpha: 4, M: 0.78, h: 11000, sweep: true, tu: 'vol', tab: 'geo' };
+const st = { prof: 'a320', sta: 'kink', conf: 'lisse', alpha: 4, M: WV.M, h: 11000, sweep: true, tu: 'vol', tab: 'geo' };
 let G = null, S = null, gkey = '', R = {};
 function compute() {
   const pr = PROFILS[st.prof], sta = STATIONS[st.sta], conf = CONFS[st.conf];
@@ -2168,7 +2827,7 @@ function compute() {
     if (conf.df) { const c0 = atAlpha(solveGeom(contour(R.sh, CONFS.lisse)), 0), a0c = -c0.cl / R.slope, eta = 1 - 0.45 * conf.df / 40; R.a0 = a0c + eta * (R.a0i - a0c); R.cmac = c0.cm + eta * (s0.cm - c0.cm); } else R.a0 = R.a0i; R.tc = st.prof === 'a320' ? sta.tc : 0.12;
     R.cpmin0 = s0.cp[s0.imin]; }
   const a = st.alpha * D2R; S = atAlpha(G, a);
-  const atm = isa(st.h), Mf = st.sweep ? st.M * Math.cos(25 * D2R) : st.M, V = st.M * atm.a;
+  const atm = isa(st.h), Mf = st.sweep ? st.M * Math.cos(WV.sweep * D2R) : st.M, V = st.M * atm.a;
   R.atm = atm; R.V = V; R.Meff = Mf; R.Re = atm.rho * V * sta.c / atm.mu; R.c = sta.c;
   R.beta = Math.sqrt(Math.max(0.05, 1 - Mf * Mf));
   R.f0 = fsep(st.alpha, PROFILS[st.prof].a1 + (conf.ds ? 7 : 0)); R.mcr = mcrit(S.cp[S.imin] * kirch(R.f0)); R.cps = cpStar(Math.max(Mf, 0.2));
@@ -2192,7 +2851,7 @@ function compute() {
   R.cdw = Mf > R.mcr ? 20 * (Mf - R.mcr) ** 4 : 0; R.mdd = R.mcr + Math.cbrt(0.1 / 80);
   R.cd = R.cdf + R.cdp + R.cdw; R.cm = R.cmac / R.beta;
   // aile 3D
-  const AR = 34.1 ** 2 / 122.6, e = 0.85; R.AR = AR; R.e = e;
+  const AR = WV.b ** 2 / WV.S, e = 0.85; R.AR = AR; R.e = e;
   R.aw = R.slope / (1 + R.slope / (PI * AR)); R.CLw = R.aw * (a - R.a0) * kirch(R.f) / R.beta; R.ai = R.CLw / (PI * AR); R.cdi = R.CLw ** 2 / (PI * e * AR);
 }
 function polarAt(aDeg) { const f = fsep(aDeg, R.a1); return R.slope * (aDeg * D2R - R.a0) * kirch(f) / R.beta; }
@@ -2224,13 +2883,13 @@ const TABS = {
   comp: { t: 'Compressibilité', h: 'Mach critique et traînée d\'onde', p: [
     "Au-dessus de M ≈ 0,3, la masse volumique varie. La correction de Prandtl-Glauert amplifie les C<sub>p</sub> (et le C<sub>L</sub>) du facteur 1/√(1 − M²).",
     "Le Mach critique est le Mach amont pour lequel l'écoulement devient sonique au pic de dépression : C<sub>p,min</sub> = C<sub>p</sub>*. Au-delà, une poche supersonique apparaît sur l'extrados ; elle se termine par une onde de choc qui épaissit la couche limite.",
-    "Passé le Mach de divergence, la traînée d'onde explose. Les profils supercritiques retardent ce phénomène avec un extrados plat (pic de dépression faible, choc faible). La flèche de 25 ° de l'A320 aide aussi : le profil ne « voit » que la composante du Mach normale au bord d'attaque.",
+    `Passé le Mach de divergence, la traînée d'onde explose. Les profils supercritiques retardent ce phénomène avec un extrados plat (pic de dépression faible, choc faible). La flèche de ${String(WV.sweep).replace('.', ',')} ° de ${WV.avion} aide aussi : le profil ne « voit » que la composante du Mach normale au bord d'attaque.`,
     "Traînée d'onde estimée ici par une loi empirique classique (ΔC<sub>D</sub> = 20 (M − M<sub>cr</sub>)⁴). Prandtl-Glauert devient faux en approchant M = 1." ],
     f: ['C<sub>p</sub> = C<sub>p,0</sub> / √(1 − M<sub>∞</sub>²)', 'C<sub>p</sub>* = 2/(γM²) [ ((2 + (γ−1)M²)/(γ+1))<sup>γ/(γ−1)</sup> − 1 ]', 'M<sub>n</sub> = M<sub>∞</sub> cos Λ  (flèche Λ = 25 °)'] },
   w3d: { t: 'Aile 3D', h: "De la section à l'aile", p: [
     "Sur une aile finie, la surpression de l'intrados contourne le bout d'aile vers l'extrados : naissent les tourbillons marginaux. Ils induisent une déflexion vers le bas (downwash) sur toute l'envergure.",
     "Le profil voit un vent relatif incliné de l'angle induit α<sub>i</sub> : son incidence effective est plus faible, et la portance, perpendiculaire au vent local, penche vers l'arrière. Cette composante est la traînée induite.",
-    "Elle diminue avec l'allongement (A320 : AR ≈ 9,5) et une répartition de portance proche de l'elliptique. Les sharklets réduisent encore les tourbillons marginaux (environ 4 % de carburant en moins).",
+    `Elle diminue avec l'allongement (${WV.avion.replace("l'", '')} : AR ≈ ${fmt(WV.b ** 2 / WV.S, 1)}) et une répartition de portance proche de l'elliptique. ${WV.shark}`,
     "Pente de portance de l'aile plus faible que celle du profil (théorie de la ligne portante)." ],
     f: ['AR = b² / S    α<sub>e</sub> = α − α<sub>i</sub>    α<sub>i</sub> = C<sub>L</sub> / (π AR)', 'C<sub>D,i</sub> = C<sub>L</sub>² / (π e AR)', 'dC<sub>L</sub>/dα = a<sub>0</sub> / (1 + a<sub>0</sub> / (π AR))', 'C<sub>D</sub> = C<sub>D,f</sub> + C<sub>D,p</sub> + C<sub>D,i</sub>'] } };
 
@@ -2247,7 +2906,7 @@ function ui() {
     <label class="ctl">Incidence α <b id="wAv"></b></label><input id="wA" class="slider" type="range" min="-6" max="24" step="0.1" value="${st.alpha}">
     <label class="ctl">Mach de vol <b id="wMv"></b></label><input id="wM" class="slider" type="range" min="0.15" max="0.86" step="0.01" value="${st.M}">
     <label class="ctl">Altitude <b id="wHv"></b></label><input id="wH" class="slider" type="range" min="0" max="12500" step="100" value="${st.h}">
-    <div class="row" style="gap:10px;flex-wrap:wrap"><label class="switch"><input type="checkbox" id="wSw" ${st.sweep ? 'checked' : ''}> Flèche 25 °</label>
+    <div class="row" style="gap:10px;flex-wrap:wrap"><label class="switch"><input type="checkbox" id="wSw" ${st.sweep ? 'checked' : ''}> Flèche ${String(WV.sweep).replace('.', ',')} °</label>
       <label class="switch"><input type="checkbox" id="wTu" ${st.tu === 'vol' ? '' : 'checked'}> Amont turbulent</label></div>
     <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px"><button class="btn" data-pre="cruise">Croisière</button><button class="btn" data-pre="to">Décollage</button><button class="btn" data-pre="land">Approche</button><button class="btn" data-pre="stall">Décrochage</button></div>
     <div id="wNum" class="eng-kv" style="margin-top:8px"></div>
@@ -3039,20 +3698,20 @@ stage.appendChild(renderer.domElement);
 const labels = new CSS2DRenderer(); labels.domElement.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none';
 stage.appendChild(labels.domElement);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0b1018); scene.fog = new THREE.Fog(0x0b1018, 90, 230);
+scene.background = new THREE.Color(0x0b1018); scene.fog = new THREE.Fog(0x0b1018, ...(AV.fog ?? [90, 230]));
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x1a2230, 0.55));
 const sun = new THREE.DirectionalLight(0xffffff, 1.7); sun.position.set(30, 45, 28); sun.target.position.set(CX, 0, 0);
 sun.castShadow = true; sun.shadow.mapSize.set(isPhone() ? 1024 : 2048, isPhone() ? 1024 : 2048);
-Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 140 }); sun.shadow.bias = -0.0004;
+{ const sh = AV.shadow ?? 30; Object.assign(sun.shadow.camera, { left: -sh, right: sh, top: sh, bottom: -sh, near: 1, far: 140 + sh }); if (AV.shadow) sun.position.set(CX + 20, 60, 36); } sun.shadow.bias = -0.0004;
 scene.add(sun, sun.target);
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.ShadowMaterial({ opacity: 0.32 }));
 ground.rotation.x = -Math.PI / 2; ground.position.set(CX, 0.001, 0); ground.receiveShadow = true; scene.add(ground);
 const grid = new THREE.GridHelper(120, 60, 0x1f2d44, 0x152033); grid.position.set(CX, 0, 0); scene.add(grid);
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 600);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxDistance = 150; controls.minDistance = 2;
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxDistance = AV.maxDist ?? 150; controls.minDistance = 2;
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
@@ -3082,10 +3741,12 @@ if (matchMedia('(pointer: coarse)').matches) $('#hint').textContent = '1 doigt :
 
 const SKIN_FUS = ['fuselage', 'radome', 'karman', 'cone_arriere', 'rampe_cargo', 'porte_cargo'];
 const SKIN_WING = ['aile_G', 'aile_D', 'plan_horizontal', 'derive', 'sharklet_G', 'sharklet_D', 'canard_G', 'canard_D', 'moteur_int_G', 'moteur_int_D', 'moteur_ext_G', 'moteur_ext_D'];
+if (AV.skinWing) SKIN_WING.push(...AV.skinWing);
 const PAINTED = /^(fuselage|radome|karman|cone_arriere|derive|gouverne_|plan_horizontal|aile_|becs_|volets_|ailerons_|spoilers_|sharklet_|canard_|elevon_|volet_|aileron_|carenage_|rampe_|porte_cargo|moteur_(int|ext)_)/;
 const KEEP_MAT = /Palette|glass|translucent|black|charcoal|dimgray|tire|gold|lime|strobe|landinglight|firebrick/i;
 const SYS_COLOR = { Carburant: 0xff9f1a, Soutes: 0x6f8fc4, Atterrisseurs: 0x9aa4b2, Systèmes: 0x35d48a, Armement: 0xff5d6c, Électrique: 0xffd84a, Air: 0x3fd0ff, Oxygène: 0x8cff6b, Eau: 0x4c8dff, Aménagements: 0x5468b8, Cellule: 0xb9c4d6 };
 const EXP = [
+  [/^soufflante_/, [-2.6, -1.8, 4]], [/^int_repos_/, [0, 3.4, 0]], [/^int_(baches_hydrauliques|inertage)$/, [0, -2, 0]], [/^int_verin_plan_horizontal$/, [1, 1.2, 0]],
   [/^helice_/, [-2.4, -0.4, 4.4]], [/^moteur_(int|ext)_/, [-1, -1.6, 4.4]], [/^carenage_train_/, [0, -1.4, 2.2]], [/^rampe_cargo$/, [1.5, -2.6, 0]], [/^porte_cargo$/, [3, -1, 0]],
   [/^volet_/, [1.4, 0.6, 3.5]], [/^aileron_/, [1.2, 1, 4.5]], [/^int_plancher_cargo$/, [0, -0.8, 0]], [/^int_palettes$/, [0, 1.2, 0]],
   [/^canard_/, [-1.5, 1.5, 3]], [/^elevon_/, [1.5, 0.6, 3.8]], [/^missile_/, [0, 0.5, 6.5]], [/^verriere$/, [0, 3.2, 0]], [/^perche_/, [-2.5, 2.5, -1]], [/^tuyeres$/, [3, 0, 0]],
@@ -3236,14 +3897,14 @@ function prepAnims() {
   for (const n of ['elevon_int_G', 'elevon_int_D', 'elevon_ext_G', 'elevon_ext_D', 'canard_G', 'canard_D']) def(n, 'z', true, 'surf');
   def('gouverne_direction', 'y', true, 'rudder'); def('gouverne_profondeur_G', 'z', true, 'surf'); def('gouverne_profondeur_D', 'z', true, 'surf');
   if (AV.id === 'a400m') { for (const n of ['aileron_G', 'aileron_D', 'volet_G', 'volet_D', 'rampe_cargo']) def(n, 'z', true, 'surf'); def('porte_cargo', 'z', false, 'surf'); }
-  const g = parts.train_avant; if (g) g.anim = { P: g.center.clone(), u: new THREE.Vector3(1, 0, 0), kind: 'gear', ang: 0, t: new THREE.Vector3(), sgn: 1 };
-  for (const s of ['G', 'D']) { const m = parts['train_principal_' + s]; if (!m) continue;
+  const g = parts.train_avant; if (g && !g.hingeData) g.anim = { P: g.center.clone(), u: new THREE.Vector3(1, 0, 0), kind: 'gear', ang: 0, t: new THREE.Vector3(), sgn: 1 };
+  for (const s of ['G', 'D']) { const m = parts['train_principal_' + s]; if (!m || m.hingeData) continue;
     const V = worldVerts(m); let ymax = -Infinity; for (const v of V) ymax = Math.max(ymax, v.y);
     const top = V.filter(v => v.y > ymax - 0.15), P0 = top.reduce((a, v) => a.add(v), new THREE.Vector3()).multiplyScalar(1 / top.length);
     m.anim = { P: P0, u: new THREE.Vector3(1, 0, 0), kind: 'gear', ang: 0, t: new THREE.Vector3(), sgn: 1 };
     const c = m.center.clone().sub(P0).applyAxisAngle(m.anim.u, 0.1).add(P0); m.anim.sgn = Math.abs(c.z) < Math.abs(m.center.z) ? 1 : -1; }
 }
-const CONF = [[0, 0], [18, 10], [22, 15], [22, 20], [27, 40]];
+const CONF = AV.conf ?? [[0, 0], [18, 10], [22, 15], [22, 20], [27, 40]], CONF_N = AV.confNames ?? ['0', '1', '2', '3', 'FULL'];
 const VOLETS_A400M = [0, 12, 25, 38];   // braquages indicatifs
 const PROP_DIR = { helice_ext_G: -1, helice_int_G: 1, helice_int_D: -1, helice_ext_D: 1 };   // pales qui descendent entre les moteurs
 const _qp = new THREE.Quaternion(), _ax = new THREE.Vector3(1, 0, 0); let propAng = 0;
@@ -3253,16 +3914,17 @@ function applyControls() {
   for (const n in parts) { const a = parts[n].anim; if (!a || !a.slide) continue; const G = /_G_\d+$/.test(n);
     let deg = 0;
     if (a.kind === 'ailerons') deg = (G ? 25 : -25) * c.roll;
-    else if (a.kind === 'spoilers') deg = Math.min(a.max, Math.max(0, G ? -c.roll : c.roll) * 35 + c.sb * 40);
+    else if (a.kind === 'spoilers') deg = Math.min(a.max, Math.max(0, G ? -c.roll : c.roll) * 35 + c.sb * 40) - (AV.spoilerDroop && !c.sb ? Math.min(12, fl * 0.33) * (1 - Math.min(1, Math.abs(c.roll) * 3)) : 0);
     else if (a.kind === 'volets') deg = fl;
-    else if (a.kind === 'becs') deg = sl;
+    else if (a.kind === 'becs') deg = Math.min(a.max, sl);
+    else if (a.kind === 'gear') deg = a.max * c.gear;
     a.ang = deg * Math.PI / 180; a.t.copy(a.slide).multiplyScalar(Math.max(0, deg) / a.max); }
   const el = c.pitch > 0 ? -30 * c.pitch : -17 * c.pitch; set('gouverne_profondeur_G', el); set('gouverne_profondeur_D', el); set('gouverne_direction', -25 * c.yaw);
   if (AV.id === 'rafale') { const ro = 18 * c.roll; for (const s of ['int', 'ext']) { set('elevon_' + s + '_G', el * 0.8 + ro); set('elevon_' + s + '_D', el * 0.8 - ro); } set('canard_G', -0.6 * el); set('canard_D', -0.6 * el); }
   if (AV.id === 'a400m') { set('aileron_G', 25 * c.roll); set('aileron_D', -25 * c.roll); const fl = VOLETS_A400M[c.conf] ?? 0; set('volet_G', fl); set('volet_D', fl);
     set('rampe_cargo', 31 * c.ramp); set('porte_cargo', -24 * c.ramp); }
-  set('train_avant', 0, new THREE.Vector3(0, 1.2 * c.gear, 0));
-  for (const s of ['G', 'D']) set('train_principal_' + s, 90 * c.gear, new THREE.Vector3(0, -0.6 * c.gear, 0));
+  if (!parts.train_avant?.hingeData) { set('train_avant', 0, new THREE.Vector3(0, 1.2 * c.gear, 0));
+  for (const s of ['G', 'D']) set('train_principal_' + s, 90 * c.gear, new THREE.Vector3(0, -0.6 * c.gear, 0)); }
   applyLook();
 }
 const _q = new THREE.Quaternion();
@@ -3340,8 +4002,8 @@ function showFiche(n) {
    <p>${f.role}</p>${f.materiau ? `<div class="mat"><b>Matériau</b> · ${f.materiau}</div>` : ''}
    ${f.points?.length ? '<ul>' + f.points.map(x => `<li>${x}</li>`).join('') + '</ul>' : ''}
    ${f.chiffres?.length ? '<div class="kv">' + f.chiffres.map(([a, b]) => `<span>${a}</span><span class="num">${b}</span>`).join('') + '</div>' : ''}
-   ${AV.id === 'a320' && /^(aile|becs|volets|spoilers|ailerons|sharklet)$/.test(p.key) ? `<button class="btn pri" style="margin-top:8px;width:100%" onclick="__openWing()">Coupe de l'aile : profil et aérodynamique</button>` : ''}
-   ${/^(moteur|rise)$/.test(p.key) ? `<button class="btn pri" style="margin-top:8px;width:100%" onclick="__openEngine('${p.key === 'rise' ? 'rise' : 'leap'}')">Vue en coupe et flux d'air</button>` : ''}
+   ${window.__openWing && /^(aile|becs|becs_basculants|volets|spoilers|ailerons|sharklet)$/.test(p.key) ? `<button class="btn pri" style="margin-top:8px;width:100%" onclick="__openWing()">Coupe de l'aile : profil et aérodynamique</button>` : ''}
+   ${window.__openEngine && /^(moteur|rise|int_moteur|soufflante)$/.test(p.key) ? `<button class="btn pri" style="margin-top:8px;width:100%" onclick="__openEngine('${p.key === 'rise' ? 'rise' : AV.engines?.[0] ?? 'leap'}')">Vue en coupe et flux d'air</button>` : ''}
    <button class="btn" style="margin-top:8px" onclick="navigator.clipboard?.writeText(location.href);this.textContent='Lien copié'">Copier le lien vers cette fiche</button>`;
 }
 function showStruct(k) {
@@ -3364,7 +4026,7 @@ modes.composants = {
     const order = ['Cellule', 'Voilure', 'Empennages', 'Propulsion', 'Armement', 'Atterrisseurs', 'Carburant', 'Soutes', 'Air', 'Électrique', 'Systèmes', 'Oxygène', 'Eau', 'Aménagements'];
     const c = state.ctl, cl = state.clip, rng = AV.clip[cl.axis] || [0, 1];
     const cs = (k, lb, mn, mx, st, val) => `<label class="ctl">${lb} <b id="v_${k}">${val}</b></label><input class="slider" data-c="${k}" type="range" min="${mn}" max="${mx}" step="${st}" value="${c[k]}" aria-label="${lb}">`;
-    const pct = v => fmt(v * 100) + ' %', confTxt = () => `${['0', '1', '2', '3', 'FULL'][c.conf]} · ${CONF[c.conf][0]}° / ${CONF[c.conf][1]}°`;
+    const pct = v => fmt(v * 100) + ' %', confTxt = () => `${CONF_N[c.conf]} · ${CONF[c.conf][0]}° / ${CONF[c.conf][1]}°`;
     side.innerHTML = `<input id="search" class="field" type="search" placeholder="Chercher un composant…" aria-label="Chercher un composant">
       <div id="results" class="list" style="margin-top:4px"></div>
       <h2>Affichage</h2>
@@ -3377,6 +4039,7 @@ modes.composants = {
       ${AV.id === 'a320' ? `<h2>Motorisation</h2><select id="engSel" class="field" aria-label="Motorisation">${opt('leap', state.engine, 'CFM LEAP-1A (actuel)')}${opt('rise', state.engine, 'CFM RISE (soufflante ouverte)')}</select>
       <div id="engWarn" class="foot" style="margin-top:4px"></div><button class="btn" id="engCut" style="margin-top:4px">Vue en coupe du moteur</button>
       <h2>Aérodynamique</h2><button class="btn" id="wingCut">Coupe de l'aile : profil, portance, décrochage…</button>` : ''}
+      ${AV.id !== 'a320' && AV.engines ? `<h2>Motorisation</h2><button class="btn" id="engCut">Vue en coupe du ${AV.engineNom} et flux d'air</button>` : ''}${AV.id !== 'a320' && AV.wingView ? `<h2>Aérodynamique</h2><button class="btn" id="wingCut">Coupe de l'aile : profil, portance, décrochage…</button>` : ''}
       <h2>Coupe</h2>
       <select id="clipAx" class="field" aria-label="Plan de coupe">${opt('aucun', cl.axis, 'Aucune coupe')}${opt('longi', cl.axis, 'Longitudinale (plan de symétrie)')}${opt('trans', cl.axis, 'Transversale')}${opt('horiz', cl.axis, 'Horizontale')}</select>
       ${cl.axis !== 'aucun' ? `<input id="clipPos" class="slider" type="range" min="${rng[0]}" max="${rng[1]}" step="0.05" value="${cl.pos}" aria-label="Position de la coupe"><label class="switch"><input id="clipInt" type="checkbox" ${cl.int ? 'checked' : ''}> Couper aussi l'intérieur</label>` : ''}
@@ -3384,7 +4047,8 @@ modes.composants = {
       <h2>${AV.ctlTitle}</h2>
       ${cs('roll', 'Roulis (manche)', -1, 1, .02, pct(c.roll))}${cs('pitch', 'Tangage (manche)', -1, 1, .02, pct(c.pitch))}${cs('yaw', 'Palonnier', -1, 1, .02, pct(c.yaw))}
       ${AV.id === 'a400m' ? cs('conf', 'Volets', 0, 3, 1, VOLETS_A400M[c.conf] + '°') + cs('ramp', 'Rampe et porte cargo', 0, 1, .01, c.ramp > .98 ? 'ouvertes' : c.ramp < .02 ? 'fermées' : pct(c.ramp)) + `<label class="switch"><input id="spin" type="checkbox" ${c.spin ? 'checked' : ''}> Hélices en rotation</label>` : ''}
-      ${AV.id === 'a320' ? cs('sb', 'Aérofreins', 0, 1, .02, pct(c.sb)) + cs('conf', 'Becs / volets', 0, 4, 1, confTxt()) + cs('gear', 'Train', 0, 1, .01, c.gear > .5 ? 'rentré' : 'sorti') : ''}
+      ${AV.id === 'a320' || AV.airliner ? cs('sb', 'Aérofreins', 0, 1, .02, pct(c.sb)) + cs('conf', 'Becs / volets', 0, CONF.length - 1, 1, confTxt()) + cs('gear', 'Train', 0, 1, .01, c.gear > .5 ? 'rentré' : 'sorti') : ''}
+      ${AV.fans ? `<label class="switch"><input id="spin" type="checkbox" ${c.spin ? 'checked' : ''}> Soufflantes en rotation</label>` : ''}
       <button class="btn" id="ctlReset" style="margin-top:6px">Remettre au neutre</button>
       <div class="foot">${AV.ctlNote}</div>
       <h2>Composants</h2>` + order.filter(g => groups[g]).map(g => `<div class="group"><div class="sub" style="margin:8px 0 2px">${g}</div><div class="list">` +
@@ -3401,7 +4065,7 @@ modes.composants = {
     if ($('#clipPos')) { $('#clipPos').oninput = e => { cl.pos = +e.target.value; updateClip(); }; $('#clipInt').onchange = e => { cl.int = e.target.checked; updateClip(); }; }
     const engW = () => { if (!$('#engWarn')) return; const i = window.__app.engineInfo?.(); $('#engWarn').innerHTML = state.engine === 'rise' && i ? `Soufflante de 3,8 m montée devant l'aile, le cœur sous l'intrados. ${i.clearance < 0.6 ? `<b style="color:#ffb84d">${i.clearance < 0 ? `Les pales descendraient ${fmt(-i.clearance, 1)} m sous le sol` : `Garde au sol des pales : ${fmt(i.clearance, 1)} m seulement`}</b> (contre ${fmt(i.leapClear, 1)} m pour la nacelle du LEAP). Bien trop peu : rotation au décollage, roulis à l'atterrissage, ingestion de débris. Avec l'aile basse et le train court de l'A320, il faudrait un train bien plus haut ou une aile haute.` : `Garde au sol des pales : ${fmt(i.clearance, 1)} m.`}` : ''; };
     if ($('#engSel')) $('#engSel').onchange = e => { window.__app.setEngine(e.target.value); engW(); if (state.sel && /^(moteur|mat_reacteur|rise)_/.test(state.sel)) closeInfo(); }; engW();
-    if ($('#engCut')) $('#engCut').onclick = () => { window.__openEngine(state.engine); closeDrawer(); };
+    if ($('#engCut')) $('#engCut').onclick = () => { window.__openEngine(AV.engines?.[0] ?? state.engine); closeDrawer(); };
     if ($('#wingCut')) $('#wingCut').onclick = () => { window.__openWing(); closeDrawer(); };
     $('#explode').oninput = e => { state.explode = +e.target.value; applyLook(); };
     side.querySelectorAll('input[data-c]').forEach(i => i.oninput = () => { c[i.dataset.c] = +i.value;
@@ -3461,6 +4125,7 @@ function loop(t) {
     controls.target.lerpVectors(fly.a, fly.b, e); camera.position.lerpVectors(fly.pa, fly.pb, e); if (k >= 1) fly = null; }
   controls.update();
   for (const n in parts) { const p = parts[n]; if (Math.abs(p.scale - p.scaleT) > 1e-4) { p.scale += (p.scaleT - p.scale) * Math.min(1, dt * 12); p.pivot.scale.setScalar(p.scale); } placePart(p); }
+  if (AV.fans) { if (state.ctl.spin && !RM) propAng += dt * 2 * Math.PI * 0.45; for (const n of AV.fans) { const p = parts[n]; if (p) p.pivot.quaternion.multiply(_qp.setFromAxisAngle(_ax, -propAng)); } }
   if (AV.id === 'a400m') { if (state.ctl.spin && !RM) propAng += dt * 2 * Math.PI * 0.6;
     for (const n in PROP_DIR) { const p = parts[n]; if (p) p.pivot.quaternion.multiply(_qp.setFromAxisAngle(_ax, PROP_DIR[n] * propAng)); } }
   if (mouseIn && t - lastPick > 40 && !fly) { lastPick = t; setHover(pick()); }
@@ -3470,7 +4135,9 @@ function loop(t) {
 }
 
 loadModel().then(() => {
-  if (AV.id === 'a320') { window.__registerModes?.(window.__app); window.__registerEngine?.(window.__app); window.__registerWing?.(window.__app); }
+  if (AV.id === 'a320' || AV.data) window.__registerModes?.(window.__app);
+  if (AV.id === 'a320' || AV.engines) window.__registerEngine?.(window.__app);
+  if (AV.id === 'a320' || AV.wingView) window.__registerWing?.(window.__app);
   window.__registerVol?.(window.__app);
   modes.composants.enter(); requestAnimationFrame(loop);
   const h = decodeURIComponent(location.hash.slice(1)); if (parts[h]) selectPart(h, true);

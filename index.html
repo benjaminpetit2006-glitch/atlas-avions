@@ -177,7 +177,7 @@ button.item{background:none;border:0;width:100%;text-align:left;font:inherit}
 <header id="topbar">
   <button id="toggleSide" title="Réduire ou afficher le menu">☰</button>
   <div class="brand"><span class="logo">✈</span><div><b>A320neo</b><small>Atlas technique interactif</small></div></div>
-  <select id="avionSel" aria-label="Choisir l'avion"><option value="a320">Airbus A320neo</option><option value="rafale">Dassault Rafale</option><option value="a400m">Airbus A400M Atlas</option><option value="a350">Airbus A350-900</option><option value="concorde">Concorde</option></select>
+  <select id="avionSel" aria-label="Choisir l'avion"><option value="a320">Airbus A320neo</option><option value="rafale">Dassault Rafale</option><option value="a400m">Airbus A400M Atlas</option><option value="a350">Airbus A350-900</option><option value="concorde">Concorde</option><option value="f22">Lockheed Martin F-22 Raptor</option></select>
   <nav id="modes">
     <button data-mode="composants" class="on">Composants</button>
     <button data-mode="circuits">Circuits</button>
@@ -1809,6 +1809,258 @@ const F = window.FICHES_CONCORDE = {
 })();
 </script>
 <script>
+// Fiches du Lockheed Martin F-22A Raptor
+// Repère avion : x vers l'arrière depuis le nez (m), y vers la droite, z vers le haut (sol = 0, train sorti)
+// Positions internes indicatives : l'aménagement d'un chasseur furtif n'est que très partiellement public.
+window.FICHES_F22 = {
+  fuselage: {
+    titre: "Fuselage", groupe: "Cellule", structure: "primaire",
+    materiau: "Titane (environ 40 % de la masse de structure, surtout à l'arrière près des moteurs), composites carbone-époxy et bismaléimide (environ 25 %), aluminium",
+    role: "Porte le poste de pilotage, le radar, les trois soutes à armement, les réservoirs et les deux moteurs, et relie l'aile aux empennages.",
+    points: [
+      "Toute la forme est dessinée pour la furtivité : les surfaces planes et les arêtes sont orientées selon quelques angles seulement, pour renvoyer les ondes radar dans peu de directions, loin de l'émetteur.",
+      "Les bords des trappes et des panneaux sont découpés en dents de scie avec ces mêmes angles.",
+      "Aucune charge n'est accrochée à l'extérieur en mission furtive : missiles et bombes restent dans les soutes.",
+      "La peau est recouverte de revêtements absorbants. Leur entretien représente une grande part du travail au sol."
+    ],
+    chiffres: [["Longueur", "18,92 m"], ["Envergure", "13,56 m"], ["Hauteur", "5,08 m"], ["Masse à vide", "≈ 19,7 t"], ["Masse max au décollage", "≈ 38 t"], ["Équipage", "1 pilote"]]
+  },
+  radome: {
+    titre: "Radôme", groupe: "Cellule", structure: "non travaillante",
+    materiau: "Composite transparent aux ondes radar, avec une structure de surface sélective en fréquence",
+    role: "Protège l'antenne du radar tout en gardant la forme furtive du nez.",
+    points: ["Il laisse passer la fréquence du radar de l'avion mais réfléchit les autres, comme un filtre : un radar ennemi ne « voit » pas l'antenne derrière.", "Sa forme à arêtes prolonge les chines du fuselage."],
+    chiffres: [["Contenu", "Antenne du radar AN/APG-77"]]
+  },
+  verriere: {
+    titre: "Verrière", groupe: "Cellule", structure: "secondaire",
+    materiau: "Polycarbonate épais d'une seule pièce, sans arceau, avec un revêtement métallique très fin qui lui donne sa teinte dorée",
+    role: "Donne au pilote une vue dégagée tout autour et ferme le poste pressurisé.",
+    points: ["Le dépôt d'oxyde d'indium et d'étain empêche les ondes radar d'entrer dans le cockpit, où le casque et les instruments les renverraient comme un miroir.", "Pas d'arceau devant le pilote : la verrière s'ouvre en basculant vers le haut et l'arrière.", "En cas d'éjection, elle est larguée avant le départ du siège."],
+    chiffres: [["Places", "1"]]
+  },
+  aile: {
+    titre: "Aile", groupe: "Voilure", structure: "primaire",
+    materiau: "Peau en composite, longerons en titane et en composite (structure construite par Boeing)",
+    role: "Produit la portance, contient de grands réservoirs intégraux et porte les gouvernes de bord de fuite et les becs de bord d'attaque.",
+    points: [
+      "Forme en losange : bord d'attaque en flèche de 42°, bord de fuite en flèche inversée de 17°. Ces deux angles se retrouvent sur tout l'avion pour la furtivité.",
+      "Avec 42° de flèche, la vitesse perpendiculaire au bord d'attaque reste subsonique jusqu'à environ Mach 1,35 (voir l'onglet En vol).",
+      "Grande surface (78 m²) : faible charge alaire, donc bonne manœuvrabilité et décollage court.",
+      "Des becs de bord d'attaque se braquent automatiquement aux grands angles, ils ne sont pas découpés sur ce modèle."
+    ],
+    chiffres: [["Envergure", "13,56 m"], ["Surface alaire", "78,04 m²"], ["Flèche du bord d'attaque", "42°"], ["Allongement", "≈ 2,4"]]
+  },
+  flaperon: {
+    titre: "Flaperon", groupe: "Voilure", structure: "secondaire",
+    materiau: "Composite",
+    role: "Gouverne intérieure de bord de fuite qui sert à la fois de volet (braquée des deux côtés vers le bas au décollage) et d'aileron (en sens opposé pour le roulis).",
+    points: ["Flaperon = flap + aileron.", "À l'atterrissage, flaperons et ailerons se lèvent ensemble avec les gouvernes de direction pour faire aérofrein : le F-22 n'a pas d'aérofrein dorsal.", "Le curseur « Roulis » des commandes les fait braquer."],
+    chiffres: []
+  },
+  aileron: {
+    titre: "Aileron", groupe: "Voilure", structure: "secondaire",
+    materiau: "Composite",
+    role: "Gouverne extérieure de bord de fuite, loin du fuselage : son grand bras de levier la rend très efficace en roulis.",
+    points: ["Les ailerons, les flaperons et le braquage dissymétrique des stabilisateurs se partagent le roulis.", "C'est le calculateur des commandes de vol électriques qui dose chaque gouverne, pas un câble relié au manche."],
+    chiffres: []
+  },
+  derive: {
+    titre: "Dérive inclinée", groupe: "Empennages", structure: "primaire",
+    materiau: "Composite et titane",
+    role: "Deux dérives assurent la stabilité en lacet (l'avion reste face au vent) et portent les gouvernes de direction.",
+    points: ["Inclinées de 28° vers l'extérieur : une dérive verticale renverrait les ondes radar vers le côté, une dérive penchée les envoie vers le haut ou le bas.", "Placées en avant des stabilisateurs, avec les mêmes angles de flèche que l'aile.", "Elles restent efficaces aux grands angles d'attaque, où une dérive unique passerait dans le sillage du fuselage."],
+    chiffres: [["Inclinaison", "28° vers l'extérieur"]]
+  },
+  gouverne_direction: {
+    titre: "Gouverne de direction", groupe: "Empennages", structure: "secondaire",
+    materiau: "Composite",
+    role: "Partie mobile arrière de chaque dérive : elle fait pivoter le nez à gauche ou à droite (lacet).",
+    points: ["Les deux gouvernes braquent ensemble avec le palonnier.", "Elles peuvent aussi braquer en sens opposé, vers l'extérieur, pour freiner l'avion à l'atterrissage.", "Le curseur « Palonnier » des commandes les fait braquer."],
+    chiffres: [["Débattement", "≈ ±30°"]]
+  },
+  stabilisateur: {
+    titre: "Stabilisateur monobloc", groupe: "Empennages", structure: "primaire",
+    materiau: "Composite, axe de pivot en titane",
+    role: "Empennage horizontal qui pivote d'un seul bloc autour d'un axe : il commande le tangage, et aussi le roulis quand les deux côtés braquent en sens opposé.",
+    points: ["Monobloc : toute la surface tourne, ce qui reste efficace en supersonique, où une simple gouverne de bord de fuite perd de son effet.", "Son bord d'attaque est parallèle à celui de l'aile, toujours pour la furtivité.", "Le curseur « Tangage » le fait pivoter autour de son axe (vers 40 % de sa corde)."],
+    chiffres: [["Débattement", "≈ ±25°"]]
+  },
+  entree_air: {
+    titre: "Entrée d'air", groupe: "Propulsion", structure: "secondaire",
+    materiau: "Composite et titane, revêtement absorbant à l'intérieur",
+    role: "Capte l'air pour chaque moteur et le ralentit sous Mach 0,5 avant la soufflante, même quand l'avion vole à Mach 2.",
+    points: ["Entrée en losange incliné (dite « caret ») : ses arêtes créent des ondes de choc obliques qui compriment l'air sans pièces mobiles.", "La couche d'air lente qui longe le fuselage est évacuée par des fentes et une grille avant d'entrer.", "Avec le fuselage rendu transparent, on voit le conduit en S qui part de l'entrée."],
+    chiffres: []
+  },
+  tuyeres: {
+    titre: "Tuyères vectorielles 2D", groupe: "Propulsion", structure: "équipement",
+    materiau: "Titane et alliages de nickel, revêtements céramiques",
+    role: "Sortie rectangulaire des deux moteurs. Leurs volets supérieurs et inférieurs orientent le jet de ±20° vers le haut ou le bas : la poussée elle-même aide à cabrer ou à piquer.",
+    points: [
+      "Le vecteur de poussée permet de manœuvrer à très faible vitesse et à des angles d'attaque où les gouvernes ne répondent presque plus.",
+      "Forme plate : le jet chaud se mélange plus vite à l'air et les volets masquent les turbines, ce qui réduit la signature infrarouge et radar vers l'arrière.",
+      "Convergente puis divergente : la section s'ouvre en post-combustion pour accélérer le jet au-delà de Mach 1."
+    ],
+    chiffres: [["Orientation du jet", "±20° en tangage"], ["Nombre", "2"]]
+  },
+  train_avant: {
+    titre: "Train avant", groupe: "Atterrisseurs", structure: "équipement",
+    materiau: "Acier à haute résistance, roue en aluminium",
+    role: "Porte l'avant de l'avion au sol et sert à diriger l'avion pendant le roulage.",
+    points: ["Une seule roue, orientable par commande électrique.", "Il se rentre vers l'avant, dans un puits sous le poste de pilotage.", "Le curseur « Train » des commandes le rentre (mouvement simplifié, trappes non animées)."],
+    chiffres: []
+  },
+  train_principal: {
+    titre: "Train principal", groupe: "Atterrisseurs", structure: "équipement",
+    materiau: "Acier à haute résistance, freins carbone",
+    role: "Encaisse l'essentiel des efforts à l'atterrissage et porte la masse de l'avion au sol.",
+    points: ["Une roue par jambe, avec amortisseur oléopneumatique et freins carbone.", "Il se loge dans le fuselage, derrière les soutes à armement.", "Rentrée simplifiée sur ce modèle."],
+    chiffres: []
+  },
+  missile: {
+    titre: "Missile AIM-9 Sidewinder (soute latérale)", groupe: "Armement", structure: "équipement",
+    materiau: "Corps en aluminium, autodirecteur infrarouge sous un dôme transparent",
+    role: "Missile air-air de courte portée guidé par la chaleur de la cible. Chaque soute latérale en contient un.",
+    points: ["Pour tirer, la trappe s'ouvre et un bras (trapèze LAU-141) sort le missile dans l'air libre : son autodirecteur peut alors accrocher la cible avant le départ.", "La trappe se referme aussitôt pour que l'avion redevienne furtif.", "Sur ce modèle, les soutes latérales sont représentées ouvertes, missile sorti."],
+    chiffres: [["Nombre", "2 (un par côté)"], ["Longueur", "≈ 3 m"]]
+  },
+  trappes_soute_laterale: {
+    titre: "Trappes de soute latérale", groupe: "Armement", structure: "secondaire",
+    materiau: "Composite, bords en dents de scie",
+    role: "Ferment chaque soute latérale, sur le flanc de l'entrée d'air.",
+    points: ["Les bords en dents de scie reprennent les angles du reste de l'avion pour ne pas créer d'écho radar.", "Ouverture et fermeture en une fraction de seconde au moment du tir."],
+    chiffres: []
+  },
+  int_conduit_air: {
+    titre: "Conduit d'entrée d'air en S", groupe: "Propulsion", structure: "équipement",
+    materiau: "Composite, revêtement absorbant à l'intérieur",
+    role: "Mène l'air de l'entrée jusqu'au moteur en serpentant vers l'intérieur et vers le haut.",
+    points: ["Le S cache la soufflante, une des surfaces les plus réfléchissantes d'un avion : vue de face, une onde radar rebondit sur les parois absorbantes au lieu d'atteindre les aubes.", "La section passe progressivement du losange de l'entrée au cercle de la face du moteur.", "Les conduits passent au-dessus de la soute principale."],
+    chiffres: [["Longueur", "≈ 3,5 m (modélisée)"]]
+  },
+  int_moteur: {
+    titre: "Moteur Pratt & Whitney F119-PW-100", groupe: "Propulsion", structure: "équipement",
+    materiau: "Titane (soufflante, compresseur), superalliages de nickel monocristallins (turbines), chambre en alliage de cobalt",
+    role: "Turboréacteur double flux à faible taux de dilution et post-combustion. Il est assez puissant pour voler en supersonique sans post-combustion : c'est la supercroisière.",
+    points: [
+      "Soufflante à 3 étages, compresseur haute pression à 6 étages, une turbine haute pression et une turbine basse pression.",
+      "Les deux turbines tournent en sens opposés, ce qui supprime une rangée d'aubes fixes et allège le moteur.",
+      "Régulation numérique pleine autorité (FADEC) : le pilote ne commande qu'une poussée, le calculateur gère tout le reste.",
+      "La tuyère vectorielle fait partie du moteur. Vu de l'arrière, on aperçoit la turbine et les accroche-flammes de la post-combustion."
+    ],
+    chiffres: [["Poussée sèche", "≈ 116 kN (26 000 lbf)"], ["Poussée avec PC", "≈ 156 kN (35 000 lbf)"], ["Longueur", "≈ 5,2 m"], ["Diamètre", "≈ 1,2 m"], ["Taux de dilution", "≈ 0,3"]]
+  },
+  int_radar_apg77: {
+    titre: "Radar Northrop Grumman AN/APG-77", groupe: "Systèmes", structure: "équipement",
+    materiau: "Antenne active : 1 500 à 2 000 petits modules d'émission-réception sur une plaque, électronique refroidie par liquide",
+    role: "Détecte et suit les cibles à grande distance. L'antenne ne bouge pas : le faisceau est orienté électroniquement en quelques millionièmes de seconde.",
+    points: [
+      "Antenne à balayage électronique actif (AESA) : chaque module émet un peu de puissance, et le décalage entre modules oriente le faisceau.",
+      "Elle est inclinée vers le haut pour ne pas renvoyer les ondes ennemies droit devant.",
+      "Mode discret : le radar change sans arrêt de fréquence et limite sa puissance pour être difficile à détecter.",
+      "Les petits carreaux dessinés sur l'antenne représentent les modules."
+    ],
+    chiffres: [["Modules émission-réception", "≈ 1 500 à 2 000"], ["Type", "AESA, bande X"]]
+  },
+  int_poste_pilotage: {
+    titre: "Poste de pilotage", groupe: "Aménagements", structure: "équipement",
+    materiau: "Écrans à cristaux liquides, structure en aluminium",
+    role: "Le pilote y dispose de six écrans qui fusionnent les données du radar, des capteurs et des autres avions en une seule image tactique.",
+    points: [
+      "Écran principal de 8 × 8 pouces au centre, trois écrans secondaires, deux petits écrans sous le viseur tête haute.",
+      "Mini-manche latéral à droite et manettes des gaz à gauche, avec toutes les commandes utiles sous les doigts.",
+      "Viseur tête haute devant le pilote : les informations de vol s'affichent sur une lame de verre, sans quitter le ciel des yeux."
+    ],
+    chiffres: [["Écrans", "6"]]
+  },
+  int_siege_ejectable: {
+    titre: "Siège éjectable ACES II", groupe: "Aménagements", structure: "équipement",
+    materiau: "Structure en aluminium, coussins, parachute et kit de survie intégrés",
+    role: "Sauve le pilote en cas de perte de l'avion : une poignée entre les jambes déclenche le largage de la verrière puis la sortie du siège.",
+    points: ["Utilisable même à l'arrêt au sol (vitesse nulle, altitude nulle).", "Une catapulte puis une fusée sous le siège l'éloignent de l'avion. Le parachute s'ouvre automatiquement à la bonne altitude.", "Dossier incliné vers l'arrière, ce qui aide le pilote à mieux supporter les fortes accélérations."],
+    chiffres: [["Domaine d'éjection", "0 à ≈ 600 kt"]]
+  },
+  int_soute_principale: {
+    titre: "Soute principale", groupe: "Armement", structure: "secondaire",
+    materiau: "Structure en titane et aluminium, trappes en composite",
+    role: "Grande soute sous le fuselage, entre les entrées d'air. Elle emporte l'armement air-air ou air-sol sans dégrader la furtivité.",
+    points: ["Configuration air-air : 6 missiles AIM-120 AMRAAM.", "Configuration air-sol : 2 bombes guidées GBU-32 JDAM (450 kg) et 2 AIM-120, ou 8 petites bombes GBU-39.", "Les trappes ne restent ouvertes qu'une seconde environ au moment du tir."],
+    chiffres: [["Missiles AIM-120", "6"]]
+  },
+  int_missiles_soute: {
+    titre: "Missiles AIM-120C AMRAAM", groupe: "Armement", structure: "équipement",
+    materiau: "Corps en acier et aluminium, autodirecteur radar actif sous le radôme",
+    role: "Missiles air-air de moyenne portée. Guidés d'abord par l'avion, ils allument leur propre radar à l'approche de la cible.",
+    points: ["Version C : ailes rognées pour tenir à six dans la soute.", "Éjectés vers le bas par des bras pneumatiques (LAU-142), puis le moteur-fusée s'allume une fois le missile éloigné de l'avion.", "Disposition modélisée indicative."],
+    chiffres: [["Longueur", "3,66 m"], ["Diamètre", "17,8 cm"], ["Nombre", "6"]]
+  },
+  int_soute_laterale: {
+    titre: "Soute latérale", groupe: "Armement", structure: "secondaire",
+    materiau: "Structure en aluminium et titane",
+    role: "Petite soute sur le flanc de chaque entrée d'air, pour un missile courte portée AIM-9.",
+    points: ["Le trapèze qui sort le missile se range contre le plafond de la soute.", "Placées loin de la soute principale pour qu'un tir de Sidewinder n'oblige pas à l'ouvrir."],
+    chiffres: []
+  },
+  int_canon_m61: {
+    titre: "Canon M61A2 Vulcan", groupe: "Armement", structure: "équipement",
+    materiau: "Acier, tubes allégés",
+    role: "Canon rotatif à six tubes de 20 mm, logé dans l'emplanture de l'aile droite, avec un magasin sans maillons.",
+    points: ["Les six tubes tournent : chacun tire à son tour, ce qui permet une cadence très élevée sans surchauffe.", "Une trappe couvre la bouche du canon et ne s'ouvre que pendant le tir, pour rester furtif.", "Le magasin linéaire récupère les douilles au lieu de les éjecter."],
+    chiffres: [["Calibre", "20 mm"], ["Cadence", "≈ 6 000 coups/min"], ["Munitions", "480"]]
+  },
+  int_baie_avionique: {
+    titre: "Baies avioniques", groupe: "Électrique", structure: "équipement",
+    materiau: "Modules électroniques refroidis par liquide",
+    role: "Contiennent le calculateur central (CIP) qui fusionne les informations de tous les capteurs, et les équipements de navigation et de communication.",
+    points: ["Le F-22 a été l'un des premiers avions à architecture « intégrée » : quelques calculateurs puissants remplacent des dizaines de boîtiers séparés.", "Les modules sont refroidis par un liquide, lui-même refroidi par le carburant."],
+    chiffres: []
+  },
+  int_groupe_ipp: {
+    titre: "Groupe de puissance intégré (IPP)", groupe: "Systèmes", structure: "équipement",
+    materiau: "Petite turbine à gaz",
+    role: "Démarre les moteurs sans aide extérieure et fournit électricité et refroidissement au sol ou en secours.",
+    points: ["Équivalent du groupe auxiliaire de puissance d'un avion de ligne.", "Position modélisée indicative."],
+    chiffres: []
+  },
+  int_reservoir_avant: {
+    titre: "Réservoir de fuselage avant", groupe: "Carburant", structure: "équipement",
+    materiau: "Réservoir intégral, parois du fuselage rendues étanches",
+    role: "Réservoir derrière le poste de pilotage, au-dessus des conduits d'entrée d'air.",
+    points: ["Le carburant sert aussi de fluide de refroidissement pour l'électronique et l'huile des moteurs.", "Forme et position indicatives."],
+    chiffres: [["Carburant interne total (avion)", "≈ 8,2 t (18 000 lb)"]]
+  },
+  int_reservoir_central: {
+    titre: "Réservoir de fuselage central", groupe: "Carburant", structure: "équipement",
+    materiau: "Réservoir intégral",
+    role: "Réservoir au-dessus de la soute principale et des conduits, près du centre de gravité.",
+    points: ["Placé au centre de gravité, sa consommation déplace peu l'équilibre de l'avion.", "Forme et position indicatives."],
+    chiffres: []
+  },
+  int_reservoir_arriere: {
+    titre: "Réservoir de fuselage arrière", groupe: "Carburant", structure: "équipement",
+    materiau: "Réservoir intégral",
+    role: "Réservoir plat au-dessus des moteurs.",
+    points: ["Forme et position indicatives."],
+    chiffres: []
+  },
+  int_reservoir_aile: {
+    titre: "Réservoir d'aile", groupe: "Carburant", structure: "équipement",
+    materiau: "Réservoir intégral entre les longerons",
+    role: "Le caisson central de chaque aile est rendu étanche et rempli de carburant.",
+    points: ["Pas de réservoir extérieur en mission furtive : deux bidons de 2 270 L peuvent s'accrocher sous les ailes pour un convoyage, au prix de la furtivité.", "Forme modélisée entre 14 et 72 % de la corde."],
+    chiffres: []
+  },
+  int_puits_train_principal: {
+    titre: "Puits du train principal", groupe: "Atterrisseurs", structure: "secondaire",
+    materiau: "Aluminium et titane",
+    role: "Logements où se rangent les jambes du train principal en vol.",
+    points: ["Fermés par des trappes à bords en dents de scie."],
+    chiffres: []
+  }
+};
+</script>
+<script>
 // Registre des avions du site : chaque appareil = un modèle .glb, ses fiches et ses réglages de vue.
 // Pour ajouter un avion : un bloc ici, un fichier de fiches, un .glb, et une ligne dans le sélecteur de index.html.
 // Données de l'A350-900 pour les onglets Structure, Centrage et Performances (mêmes tableaux que pour l'A320, plus haut).
@@ -1981,6 +2233,37 @@ const A350_DATA = {
       ctlNote: "Débattements indicatifs. Les six élevons combinent tangage et roulis, les deux sections de la gouverne de direction braquent ensemble. Le curseur « Nez et visière » reproduit les quatre positions réelles : la visière s'abaisse avant que le nez ne bascule, et remonte après lui. Rentrée des trains simplifiée, sans les trappes.",
       credits: `<p>Modèle 3D extérieur : « Concorde – Supersonic Passenger Jet (3D Model) », par noah.widarsson, publié sur <a href="https://sketchfab.com/3d-models/concorde-supersonic-passenger-jet-3d-model-b8765c30e70f469ab1bdb25f3885c215" target="_blank" rel="noopener" style="color:var(--acc)">Sketchfab</a> sous licence Creative Commons Attribution (CC BY 4.0). Le modèle a été modifié : remis à la longueur, à l'envergure et à la hauteur officielles (61,66 m, 25,60 m, 12,20 m), nacelles élargies, marquages de compagnie retirés. Les élevons, les deux sections de la gouverne de direction et le nez basculant ont été découpés dans la peau ; la visière levée, la roulette de queue et les tuyères ont été modélisées.</p>
    <p class="sub">Tous les composants internes ont été modélisés pour ce site : leurs formes sont simplifiées et leurs positions indicatives. Le fuselage du modèle source est un peu plus haut que le vrai (≈ 3,5 m contre 3,32 m) et les nacelles un peu plus basses : les moteurs ont été légèrement réduits pour y tenir.</p>`
+    },
+    f22: {
+      id: 'f22', nom: 'F-22A Raptor', sous: 'Chasseur furtif de supériorité aérienne', titre: 'F-22 interactif',
+      glb: 'f22.glb', embed: 'F22_GLB', paint: 0x6f767e, fiches: window.FICHES_F22, cx: 9.4, explodeK: 0.55,
+      views: { iso: { t: [9.4, 2.2, 0], p: [23.8, 11.5, 18.5] }, dessus: { t: [9.4, 0, 0], p: [9.4, 33, 0.01] }, cote: { t: [9.4, 2.4, 0], p: [9.4, 3, 29] }, face: { t: [9.4, 2.4, 0], p: [-17, 3.5, 0.01] } },
+      clip: { longi: [-7, 7], trans: [0, 19], horiz: [0, 4.8] }, clip0: { longi: 0, trans: 8.6, horiz: 1.6 },
+      modes: ['composants', 'vol'], gearCtl: true,
+      skinFus: ['entree_air_G', 'entree_air_D'],
+      skinWing: ['derive_G', 'derive_D', 'stabilisateur_G', 'stabilisateur_D'],
+      exp: [[/^int_moteur_/, [1.8, -1.4, 3]], [/^int_conduit_air_/, [-0.4, -1.3, 3.2]], [/^entree_air_/, [-1.6, -0.8, 3.2]], [/^int_radar/, [-3, 0, 0]],
+        [/^int_reservoir_aile_/, [0, -0.6, 4]], [/^int_reservoir_(avant|central|arriere)$/, [0, 2.6, 0]], [/^int_canon/, [0, 0.6, -3.4]],
+        [/^int_soute_principale$/, [0, -2.4, 0]], [/^int_missiles_soute$/, [0, -3.6, 0]], [/^int_soute_laterale_/, [0, -1.5, 3.4]], [/^trappes_soute_laterale_/, [0, -2.2, 4.4]],
+        [/^missile_/, [0, -2.2, 5.6]], [/^int_baie_avionique$/, [-1, 2.8, 0]], [/^int_groupe_ipp$/, [2, -2.2, 0]], [/^int_puits_train/, [0, -1.4, 0]],
+        [/^int_siege/, [0, 4.2, 0]], [/^int_poste_pilotage$/, [0, 2.4, 0]], [/^flaperon_/, [1.4, 0.6, 3.6]], [/^aileron_/, [1.2, 0.8, 4.4]],
+        [/^derive_/, [2, 2.4, 2.2]], [/^gouverne_direction_/, [3.2, 2.8, 2.6]], [/^stabilisateur_/, [3, 0.6, 2.4]], [/^tuyeres$/, [3.4, 0, 0]], [/^train_/, [0, -2.2, 0]]],
+      vol: { S: 78.04, m: 28000, cg: [10.6, 0, 1.65], lift: 2.7, nose: [0.02, 0, 1.45], canopy: [2.6, 0, 2.3], tail: [18.6, 0, 1.75],
+        nozzles: [[16.6, -0.71, 1.68], [16.6, 0.71, 1.68]], rExit: 0.36, Fdry: 116000, Fpc: 156000, cdk: 0.9, lapse: 0.6, ramDry: 0.1, ramPC: 0.15,
+        wing: { z: 1.7, le0: 8.24, y0: 1.9, dLE: 0.9, te: 15.0, tip: 6.78, sweep: 42 },
+        apex: [[5.2, 1.0, 2.0, 1, 0.12, -0.02, 9.5], [8.2, 2.1, 1.78, 1, 0.38, 0.04, 8]], wingTip: [13.9, 6.7, 1.6],
+        fus: [[0, 0], [1.5, 0.45], [3, 0.7], [5, 0.95], [7, 1.4], [10, 1.6], [14, 1.5], [16, 1.1], [17.2, 0.4]], axisZ: 1.65,
+        seedK: 1.24, vapK: 1.24, cam: [[13, 4.6, 0], [36, 14.5, 25]], labs: { nez: [-0.7, 0, 1.2], ba: [11.2, 3.9, 1.8], can: [3.8, 0, 3.2] },
+        hot: { F119_chambre: 0.6, F119_turbines: 0.8, F119_canal_PC: 1 }, heat: ['radome', 'stabilisateur_G', 'stabilisateur_D', 'missile_G', 'missile_D'],
+        charge: '2 AIM-9 et 6 AIM-120 en soute', Mmax: 2.25, limTxt: 'Au-delà des limites publiées (Mach 2,25 en altitude, environ 800 kt près du sol).', kmhLow: 1480, nlim: [9, -3],
+        presets: { approche: ['Approche', 0.22, 600], croisiere: ['Croisière', 0.85, 10000], trans: ['Transsonique', 0.985, 900], supercr: ['Supercroisière', 1.7, 12000], super: ['Supersonique', 2.0, 12000], max: ['Vitesse max', 2.25, 12500] },
+        txt: { apex: "Au-delà d'environ 10° d'incidence, l'air s'enroule en tourbillons le long des arêtes (chines) du nez et des entrées d'air, puis au bord d'attaque de l'aile. Leur dépression aspire l'extrados : c'est la « portance tourbillonnaire », qui aide le F-22 à voler à grand angle.",
+          stall: "Au-delà d'environ 28° d'incidence, l'air ne suit plus l'extrados : il décolle en tourbillons désordonnés, la portance chute et la traînée explose. Le F-22 peut pourtant manœuvrer jusqu'à environ 60° grâce à ses tuyères vectorielles, qui remplacent les gouvernes devenues inefficaces (modèle simplifié ici).",
+          supercr: "Supersonique sans post-combustion : c'est la supercroisière. Les F119 sont assez puissants à plein gaz sec pour dépasser Mach 1,5, en consommant bien moins qu'avec la post-combustion." } },
+      liveryLabel: 'Peinture réelle', ctlTitle: 'Commandes de vol et train',
+      ctlNote: "Commandes simplifiées : les stabilisateurs monoblocs pivotent ensemble en tangage et en sens opposé en roulis, ailerons et flaperons braquent en roulis, les deux gouvernes de direction suivent le palonnier. Sur le vrai F-22, le calculateur des commandes de vol électriques dose chaque gouverne et oriente aussi les tuyères. Rentrée du train simplifiée, trappes non animées.",
+      credits: `<p>Modèle 3D extérieur : « F22 Raptor FREE », par NLM (@NLM-Group), publié sur <a href="https://sketchfab.com/3d-models/f22-raptor-free-2a64abf0866a405c865466c7642ca689" target="_blank" rel="noopener" style="color:var(--acc)">Sketchfab</a> sous licence Creative Commons Attribution (CC BY 4.0). Le modèle a été modifié : remis à la longueur et à l'envergure officielles (18,92 m, 13,56 m), pose train sorti figée, échelle d'accès retirée, missile droit recopié sur le gauche, découpé en composants (gouvernes, dérives, stabilisateurs, entrées d'air, trappes). Les conduits en S, les moteurs F119, le radar, le poste, le siège, les soutes et leurs missiles, le canon, les réservoirs et les baies ont été modélisés pour ce site.</p>
+   <p class="sub">Le modèle source est un peu plus bas que le vrai (≈ 4,7 m au sommet des dérives contre 5,08 m). Les positions internes restent indicatives : l'aménagement d'un chasseur furtif n'est que très partiellement public. Les réservoirs modélisés ne contiennent qu'une partie des 8,2 t de carburant interne. Le mode En vol repose sur un modèle physique simplifié.</p>`
     }
   };
   const q = new URLSearchParams(location.search).get('avion');
@@ -3500,10 +3783,11 @@ function isa(h) {
 // ---------- aérodynamique ----------
 const sstep = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 function cd0(M) {           // traînée de frottement + forme, puis traînée d'onde en transsonique
-  if (M < 0.8) return 0.020;
-  if (M < 1.05) return 0.020 + 0.028 * sstep(0.8, 1.05, M);
-  if (M < 1.5) return 0.048 - 0.008 * (M - 1.05) / 0.45;
-  return Math.max(0.038, 0.040 - 0.002 * (M - 1.5) / 0.5);
+  const k = C.cdk ?? 1;
+  if (M < 0.8) return 0.020 * k;
+  if (M < 1.05) return (0.020 + 0.028 * sstep(0.8, 1.05, M)) * k;
+  if (M < 1.5) return (0.048 - 0.008 * (M - 1.05) / 0.45) * k;
+  return Math.max(0.038, 0.040 - 0.002 * (M - 1.5) / 0.5) * k;
 }
 function cla(M) {           // pente de portance (par radian)
   const sub = 3.0 * (1 + 0.3 * Math.min(M, 1) ** 2), sup = Math.min(3.9, 3.6 / Math.sqrt(Math.max(M * M - 1, 1e-3)));
@@ -3526,9 +3810,9 @@ function aero(V, h, aDeg = null, nReq = 1, beta = 0) {
 }
 // manette : 0 à 80 = plage sèche (ralenti → plein gaz sec), 80 à 100 = post-combustion
 function thrust(thr, h, M) {
-  const s = Math.pow(isa(h).rho / 1.225, 0.75); let F1, pc = 0;
-  if (thr <= 80) F1 = C.Fdry * (0.05 + 0.95 * Math.pow(thr / 80, 1.4)) * s * (1 + 0.15 * M);
-  else { pc = 0.35 + 0.65 * (thr - 80) / 20; F1 = (C.Fdry + (C.Fpc - C.Fdry) * pc) * s * (1 + 0.28 * M); }
+  const s = Math.pow(isa(h).rho / 1.225, C.lapse ?? 0.75); let F1, pc = 0;
+  if (thr <= 80) F1 = C.Fdry * (0.05 + 0.95 * Math.pow(thr / 80, 1.4)) * s * (1 + (C.ramDry ?? 0.15) * M);
+  else { pc = 0.35 + 0.65 * (thr - 80) / 20; F1 = (C.Fdry + (C.Fpc - C.Fdry) * pc) * s * (1 + (C.ramPC ?? 0.28) * M); }
   const F = 2 * F1, sfc = pc ? 47.11e-6 : 22.14e-6 * (thr < 20 ? 1.25 : 1);
   return { F, pc, ff: F * sfc };
 }
@@ -3654,10 +3938,10 @@ function placeSheets(p) {
 }
 // --- cône de vapeur (singularité de Prandtl-Glauert) ---
 const vap = (() => {
-  const pts = []; for (let i = 0; i <= 40; i++) { const u = i / 40, x = 3.2 + 9.6 * u; pts.push(new THREE.Vector2(0.6 + 2.5 * Math.pow(u, 0.7), x)); }
+  const vk = C.vapK ?? 1, pts = []; for (let i = 0; i <= 40; i++) { const u = i / 40, x = (3.2 + 9.6 * u) * vk; pts.push(new THREE.Vector2((0.6 + 2.5 * Math.pow(u, 0.7)) * vk, x)); }
   const ge = new THREE.LatheGeometry(pts, 72); ge.rotateZ(-Math.PI / 2);
   // vU = position.x normalisée sur la longueur
-  const pos = ge.attributes.position, uu = new Float32Array(pos.count); for (let i = 0; i < pos.count; i++) uu[i] = (pos.getX(i) - 3.2) / 9.6;
+  const pos = ge.attributes.position, uu = new Float32Array(pos.count); for (let i = 0; i < pos.count; i++) uu[i] = (pos.getX(i) / vk - 3.2) / 9.6;
   const m = new THREE.Mesh(ge, vapMat()); m.material.vertexShader = m.material.vertexShader.replace('vU = position.x;', 'vU = aU;').replace('varying float vU;', 'attribute float aU; varying float vU;');
   ge.setAttribute('aU', new THREE.BufferAttribute(uu, 1)); m.position.set(0, P([0, 0, C.axisZ]).y, 0); m.renderOrder = 4; body.add(m); return m;
 })();
@@ -3673,9 +3957,8 @@ function vortex(origin, dir, len, n, r0, r1, frame, color) {
 }
 const vtx = [];
 for (const sd of [1, -1]) {
-  const ct = C.canardTip, lr = C.leRoot, wt = C.wingTip;
-  vtx.push({ kind: 'apex', v: vortex(P([ct[0], sd * ct[1], ct[2]]), P([1, sd * 0.10, -0.03]).sub(P([0, 0, 0])), 8.5, 320, 0.03, 0.45, body, 0xffffff) });
-  vtx.push({ kind: 'apex', v: vortex(P([lr[0], sd * lr[1], lr[2]]), P([1, sd * 0.42, 0.05]).sub(P([0, 0, 0])), 7.5, 380, 0.04, 0.55, body, 0xffffff) });
+  const wt = C.wingTip, apx = C.apex ?? [[...C.canardTip, 1, 0.10, -0.03, 8.5], [...C.leRoot, 1, 0.42, 0.05, 7.5]];
+  apx.forEach(([x, y, z, dx, dy, dz, len], k) => vtx.push({ kind: 'apex', v: vortex(P([x, sd * y, z]), P([dx, sd * dy, dz]).sub(P([0, 0, 0])), len, 320 + 60 * k, 0.03 + 0.01 * k, 0.45 + 0.1 * k, body, 0xffffff) }));
   vtx.push({ kind: 'tip', v: vortex(P([wt[0], sd * wt[1], wt[2]]), new THREE.Vector3(1, 0, 0), 24, 360, 0.04, 0.55, world, 0xffffff), at: P([wt[0], sd * wt[1], wt[2]]) });
 }
 function stepVortex(V, I, dt, vis, t) {
@@ -3692,9 +3975,10 @@ function stepVortex(V, I, dt, vis, t) {
 // --- filets d'air (repère air) : déviés par le fuselage et l'aile, colorés selon le Mach local ---
 const seeds = [];
 const yW = P([0, 0, W.z]).y;
-for (const dy of [0.10, 0.24, 0.5, 1.0, -0.12, -0.35, -0.8]) for (let i = 0; i < 16; i++) seeds.push([-5.6 + 11.2 * i / 15, dy]);
-for (const z of [-6.6, 6.6]) for (const dy of [0.3, -0.3]) seeds.push([z, dy]);
-for (let i = 0; i < 8; i++) seeds.push([1.6, -2.4 + 5.0 * i / 7]);
+const SK = C.seedK ?? 1;
+for (const dy of [0.10, 0.24, 0.5, 1.0, -0.12, -0.35, -0.8]) for (let i = 0; i < 16; i++) seeds.push([(-5.6 + 11.2 * i / 15) * SK, dy]);
+for (const z of [-6.6, 6.6]) for (const dy of [0.3, -0.3]) seeds.push([z * SK, dy]);
+for (let i = 0; i < 8; i++) seeds.push([1.6 * SK, -2.4 + 5.0 * i / 7]);
 const PER = 7, NSTR = seeds.length * PER;
 const sPos = new Float32Array(NSTR * 4 * 3), sCol = new Float32Array(NSTR * 4 * 3);
 const sGeo = new THREE.BufferGeometry(); sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3)); sGeo.setAttribute('color', new THREE.BufferAttribute(sCol, 3));
@@ -3792,10 +4076,11 @@ for (const [dir, col, len, txt] of [[[-1, 0, 0], 0xff5d6c, 9.5, 'Roulis (axe lon
 }
 // --- étiquettes de température ---
 const mkLab = (b, txt) => { const d = document.createElement('div'); d.className = 'vlabel'; d.textContent = txt; const o = new CSS2DObject(d); o.position.copy(P(b)); o.visible = false; body.add(o); return o; };
-const labs = { nez: mkLab([-0.7, 0.04, 1.25], ''), ba: mkLab([9.2, 3.1, 1.95], ''), can: mkLab([3.8, 0.04, 3.25], '') };
+const LB = C.labs ?? { nez: [-0.7, 0.04, 1.25], ba: [9.2, 3.1, 1.95], can: [3.8, 0.04, 3.25] };
+const labs = { nez: mkLab(LB.nez, ''), ba: mkLab(LB.ba, ''), can: mkLab(LB.can, '') };
 
 // ---------- UI ----------
-const PRESETS = { approche: ['Approche', 0.245, 600], croisiere: ['Croisière', 0.85, 10000], trans: ['Transsonique', 0.985, 900], super: ['Supersonique', 1.6, 11000], max: ['Vitesse max', 1.85, 12500] };
+const PRESETS = C.presets ?? { approche: ['Approche', 0.245, 600], croisiere: ['Croisière', 0.85, 10000], trans: ['Transsonique', 0.985, 900], super: ['Supersonique', 1.6, 11000], max: ['Vitesse max', 1.85, 12500] };
 const css = document.createElement('style'); css.textContent = `
 .vtiles{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.vt{background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:7px 9px}
 .vt small{display:block;color:var(--mut);font-size:11px}.vt b{font:600 17px/1.2 'JetBrains Mono',monospace}.vt i{font-style:normal;color:var(--mut);font-size:11.5px;margin-left:4px}
@@ -3842,7 +4127,7 @@ function panel() {
   ${sw('jet', 'Jets chauds et diamants de choc')}${sw('choc', 'Ondes de choc (vue type strioscopie)')}${sw('vapeur', 'Cône de vapeur')}${sw('tourb', 'Tourbillons')}${sw('filets', "Filets d'air")}${sw('chaleur', 'Échauffement cinétique')}
   <label class="ctl">Opacité de la cellule <b id="vsk">${Math.round(fl.skin * 100)} %</b></label><input id="v_sk" class="slider" type="range" min="0.1" max="1" step="0.01" value="${fl.skin}" aria-label="Opacité de la cellule">
   <label class="switch"><input type="checkbox" id="v_in" ${fl.inside ? 'checked' : ''}> Voir l'intérieur (moteurs chauds)</label>
-  <div class="foot">Modèle simplifié : vol en palier à masse fixe (${fmt(C.m / 1000, 1)} t, 2 MICA), atmosphère standard, polaire réglée sur les performances publiées. Filets d'air colorés selon la vitesse locale (bleu plus lent, orange plus rapide). Les ondes de choc sont invisibles à l'œil nu : on les montre comme sur une photo strioscopique.</div>`;
+  <div class="foot">Modèle simplifié : vol en palier à masse fixe (${fmt(C.m / 1000, 1)} t, ${C.charge ?? '2 MICA'}), atmosphère standard, polaire réglée sur les performances publiées. Filets d'air colorés selon la vitesse locale (bleu plus lent, orange plus rapide). Les ondes de choc sont invisibles à l'œil nu : on les montre comme sur une photo strioscopique.</div>`;
   $('#v_thr').oninput = e => { fl.thr = +e.target.value; fl.at = null; $('#v_at').checked = false; };
   $('#v_at').onchange = e => { fl.at = e.target.checked ? fl.V : null; };
   $('#v_alt').oninput = e => { fl.h = +e.target.value; };
@@ -3856,7 +4141,7 @@ function panel() {
   $('#v_eq').onclick = () => { fl.V = equilibrium(fl.thr, fl.h); };
   side.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => { fl.aoaMode = 'auto'; $('#v_am').value = 'auto'; $('#v_aw').style.display = 'none'; const [, M, h] = PRESETS[b.dataset.pre]; fl.h = h; const Mt = b.dataset.pre === 'max' ? equilibrium(100, h) / isa(h).a : M;
     fl.thr = Math.min(100, Math.ceil(throttleFor(Mt, h) * 2) / 2); fl.V = b.dataset.pre === 'max' ? equilibrium(100, h) : Mt * isa(h).a; $('#v_thr').value = fl.thr; $('#v_alt').value = fl.h;
-    fl.at = ['approche', 'trans'].includes(b.dataset.pre) ? fl.V : null; $('#v_at').checked = !!fl.at; });
+    fl.at = ['approche', 'trans', 'supercr'].includes(b.dataset.pre) ? fl.V : null; $('#v_at').checked = !!fl.at; });
   side.querySelectorAll('[data-sh]').forEach(i => i.onchange = () => { fl.show[i.dataset.sh] = i.checked; });
   $('#v_in').onchange = e => { fl.inside = e.target.checked; look(); };
   $('#v_sk').oninput = e => { fl.skin = +e.target.value; state.opFus = fl.skin; state.opWing = Math.min(1, fl.skin + 0.1); $('#vsk').textContent = Math.round(fl.skin * 100) + ' %'; look(); };
@@ -3868,17 +4153,18 @@ function phenomena(s) {
   const phi = fl.phi, nT = 1 / Math.cos(phi * Math.PI / 180);
   L.push([Math.abs(phi) > 1, `Virage incliné (φ = ${fmt(Math.abs(phi))}°, n = ${fmt(nT, 2)} g)`, fl.aoaMode === 'man' ? "La portance penche avec l'avion : seule sa composante verticale (L cos φ) soutient le poids, la composante horizontale (L sin φ) fait tourner l'avion. Le rayon affiché découle de cette composante horizontale." : `Pour rester en palier, la composante verticale de la portance doit toujours égaler le poids : L cos φ = m g, donc n = 1/cos φ = ${fmt(nT, 2)} g. L'incidence monte, la traînée induite aussi : il faut plus de poussée pour garder la vitesse. La composante horizontale L sin φ courbe la trajectoire (rayon R = V² / (g tan φ)). À 60° on tire 2 g, à 83° on atteint 9 g, la limite du Rafale.`]);
   L.push([Math.abs(fl.beta) > 0.4, `Dérapage (β = ${fmt(Math.abs(fl.beta), 1)}°)`, "L'air n'arrive plus dans l'axe : il frappe la dérive de côté. Elle crée une force latérale qui tend à ramener le nez face au vent : c'est la stabilité de route (comme une girouette). L'aile exposée au vent voit une flèche plus faible, porte davantage et tend à se relever : c'est le couplage lacet-roulis. Pour tenir ce dérapage, il faut croiser les commandes : gouverne de direction d'un côté, élevons de l'autre. La traînée augmente car l'avion présente son flanc."]);
+  L.push([!!C.txt?.supercr && M > 1 && !s.T.pc, 'Supercroisière', C.txt?.supercr ?? '']);
   L.push([true, s.T.pc ? 'Post-combustion allumée' : 'Jet chaud sec', s.T.pc ? `Du carburant est réinjecté après la turbine : flamme visible, ${fmt(s.T.F / 1000)} kN de poussée mais ${fmt(s.T.ff * 60)} kg/min, environ deux fois la consommation à poussée égale en sec. La tuyère s'ouvre pour laisser passer ce débit plus chaud.` : `Gaz à plusieurs centaines de degrés, invisibles mais qui déforment l'image derrière l'avion. Les diamants de choc apparaissent quand le jet sort plus vite que le son.`]);
-  L.push([deg > 8, `Tourbillons d'apex (α = ${fmt(deg, 1)}°)`, "Au-delà d'environ 10° d'incidence, l'air s'enroule en tourbillons au bord des canards et au bord d'attaque de l'aile delta. Leur dépression aspire l'extrados : c'est la « portance tourbillonnaire » qui permet au Rafale de voler lentement à grande incidence. " + (h < 6000 && deg > 14 ? "L'air humide y condense : on voit des traînées blanches." : '')]);
+  L.push([deg > 8, `Tourbillons d'apex (α = ${fmt(deg, 1)}°)`, (C.txt?.apex ? C.txt.apex + ' ' : "Au-delà d'environ 10° d'incidence, l'air s'enroule en tourbillons au bord des canards et au bord d'attaque de l'aile delta. Leur dépression aspire l'extrados : c'est la « portance tourbillonnaire » qui permet au Rafale de voler lentement à grande incidence. ") + (h < 6000 && deg > 14 ? "L'air humide y condense : on voit des traînées blanches." : '')]);
   L.push([M > 0.8 && M < 1.08, 'Onde de choc sur l\'extrados', M <= 0.8 ? '' : "L'air accélère sur le dessus de l'aile et y dépasse localement Mach 1. Il revient brutalement en subsonique à travers une onde de choc droite qui recule vers le bord de fuite quand le Mach augmente. Derrière, la couche limite peut décoller : vibrations (« buffeting ») et forte hausse de traînée."]);
   L.push([M > 0.93 && M < 1.03 && h < 5500, 'Cône de vapeur', "Près de Mach 1, la détente de l'air autour de l'avion fait chuter sa température sous le point de rosée : l'humidité condense en un nuage conique qui s'arrête net au niveau de l'onde de choc. Visible surtout à basse altitude, en air humide."]);
   L.push([M > 1, `Cône de Mach (μ = ${M > 1 ? fmt(Math.asin(1 / M) * 180 / Math.PI, 1) : '–'}°)`, M > 1 ? `L'avion va plus vite que les ondes de pression qu'il émet : elles s'accumulent sur un cône de demi-angle μ = arcsin(1/M). Plus le Mach monte, plus le cône se referme. Devant ce cône, l'air n'est pas prévenu : les filets d'air restent droits jusqu'au choc. Au sol, son passage s'entend comme un double « bang ».` : '']);
   L.push([M > 1, Mle < 1 ? `Bord d'attaque subsonique (Mach normal ${fmt(Mle, 2)})` : `Bord d'attaque supersonique (Mach normal ${fmt(Mle, 2)})`, M > 1 ? (Mle < 1 ? `Avec une flèche d'environ ${W.sweep}°, la vitesse perpendiculaire au bord d'attaque reste subsonique jusqu'à Mach ${fmt(1 / Math.cos(W.sweep * Math.PI / 180), 2)} : l'aile reste dans le cône de Mach, ce qui limite la traînée d'onde. C'est tout l'intérêt de l'aile delta.` : "La composante normale dépasse Mach 1 : une onde de choc s'attache au bord d'attaque et la traînée d'onde augmente.") : '']);
-  L.push([M > 0.95 && M < 1.3, 'Mur du son : pic de traînée', `Le coefficient de traînée passe d'environ 0,020 à ${fmt(cd0(Math.min(M, 1.1)), 3)} : la traînée d'onde s'ajoute. C'est pour franchir ce pic que la post-combustion est souvent nécessaire.`]);
+  L.push([M > 0.95 && M < 1.3, 'Mur du son : pic de traînée', `Le coefficient de traînée passe d'environ ${fmt(cd0(0.5), 3)} à ${fmt(cd0(Math.min(M, 1.1)), 3)} : la traînée d'onde s'ajoute. C'est pour franchir ce pic que la post-combustion est souvent nécessaire.`]);
   L.push([T0 > 40, `Échauffement cinétique (${fmt(T0)} °C au nez)`, `En s'arrêtant sur la pointe avant, l'air convertit son énergie cinétique en chaleur : T = T∞ (1 + 0,2 M²). À Mach 1,8 en altitude, la pointe passe d'environ −56 °C à plus de 80 °C. C'est une des limites des matériaux du radôme et de la verrière.`]);
   const vmd = vMinDrag(h);
   L.push([fl.aoaMode !== 'man' && fl.V < vmd - 3 && !s.a.stall, `Second régime (sous ${fmt(vmd * 3.6)} km/h)`, `En dessous de la vitesse de traînée minimale, ralentir fait monter l'incidence et la traînée induite : la traînée augmente quand la vitesse baisse. À manette fixe, le vol devient instable (l'avion continue de ralentir ou accélère). En approche, le pilote ou l'auto-manette corrige sans cesse la poussée.`]);
-  L.push([fl.aoaMode === 'man' && s.a.stall, 'Décrochage', `Au-delà d'environ 28° d'incidence, l'air ne suit plus l'extrados : il décolle en tourbillons désordonnés, la portance chute et la traînée explose. Sur le vrai Rafale, les commandes de vol électriques limitent l'incidence pour l'éviter.`]);
+  L.push([fl.aoaMode === 'man' && s.a.stall, 'Décrochage', C.txt?.stall ?? `Au-delà d'environ 28° d'incidence, l'air ne suit plus l'extrados : il décolle en tourbillons désordonnés, la portance chute et la traînée explose. Sur le vrai Rafale, les commandes de vol électriques limitent l'incidence pour l'éviter.`]);
   L.push([fl.aoaMode !== 'man' && s.a.stall, 'Limite basse vitesse', "La portance maximale est atteinte : l'avion ne peut plus tenir son altitude sans perdre de la vitesse ou de la hauteur."]);
   $('#vph').innerHTML = L.filter(x => x[2]).map(([on, t, p]) => `<div class="vph ${on ? 'on' : ''}"><b>${t}</b><p>${p}</p></div>`).join('');
 }
@@ -3890,7 +4176,7 @@ function look() { applyLook(); hideInt(); }
 function hideInt() {
   for (const n in parts) { const p = parts[n]; if (p.interior && !KEEP_INT.test(n)) p.pivot.visible = fl.inside; }
 }
-const HOT = { M88_chambre: 0.6, M88_turbines: 0.8, M88_canal_PC: 1, M88_tuyere: 1 };
+const HOT = C.hot ?? { M88_chambre: 0.6, M88_turbines: 0.8, M88_canal_PC: 1, M88_tuyere: 1 };
 function heatParts(s) {
   const pc = s.T.pc, k0 = 0.12 + 0.35 * (fl.thr / 100);
   for (const n of ['int_moteur_G', 'int_moteur_D']) for (const m of parts[n]?.meshes || []) {
@@ -3899,7 +4185,7 @@ function heatParts(s) {
   }
   for (const m of parts.tuyeres?.meshes || []) { m.userData.modeEm = new THREE.Color(0xff6a1a).multiplyScalar(pc ? 0.35 + 0.4 * pc : 0.05 * fl.thr / 80); if (state.hover !== 'tuyeres') m.material.emissive.copy(m.userData.modeEm); }
   const T0 = s.a.at.T * (1 + 0.2 * s.a.M ** 2) - 273.15, hot = fl.show.chaleur ? sstep(30, 110, T0) : 0, cold = fl.show.chaleur ? sstep(-10, -50, T0) : 0;
-  for (const n of ['radome', 'canard_G', 'canard_D', 'missile_G', 'missile_D', 'perche_ravitaillement']) for (const m of parts[n]?.meshes || []) {
+  for (const n of C.heat ?? ['radome', 'canard_G', 'canard_D', 'missile_G', 'missile_D', 'perche_ravitaillement']) for (const m of parts[n]?.meshes || []) {
     m.userData.modeEm = hot > 0 ? new THREE.Color(0xff3a10).multiplyScalar(0.55 * hot) : new THREE.Color(0x2a7cff).multiplyScalar(0.25 * cold);
     if (state.hover !== n && state.sel !== n) m.material.emissive.copy(m.userData.modeEm);
   }
@@ -3911,9 +4197,10 @@ modes.vol = {
   enter() {
     Object.assign(saved, { opFus: state.opFus, opWing: state.opWing, showInt: state.showInt, explode: state.explode, ctl: { ...state.ctl } });
     state.opFus = fl.skin; state.opWing = Math.min(1, fl.skin + 0.1); state.showInt = true; state.explode = 0;
+    if (AV.gearCtl) { state.ctl.gear = 1; applyControls(); }   // train rentré en vol
     ATT.on = true; ATT.c.copy(cg); ATT.off.set(0, C.lift, 0); body.visible = world.visible = true; setStreaks(true);
     panel(); look();
-    flyTo(new THREE.Vector3(11, 4.6, 0), new THREE.Vector3(30, 12.5, 21));
+    const cm = C.cam ?? [[11, 4.6, 0], [30, 12.5, 21]]; flyTo(new THREE.Vector3(...cm[0]), new THREE.Vector3(...cm[1]));
   },
   leave() {
     ATT.on = false; ATT.q.identity(); ATT.off.set(0, 0, 0); body.visible = world.visible = false; setStreaks(false);
@@ -4021,8 +4308,9 @@ function ui(a, T) {
   const w = [];
   if (a.stall && fl.aoaMode !== 'man') w.push("Vitesse minimale atteinte : incidence maximale, l'avion ne tient plus le palier.");
   if (fl.aoaMode === 'man' && Math.abs(a.n - 1) > 0.05) w.push(a.n > 1 ? `Portance = ${fmt(a.n, 1)} fois le poids : en vrai l'avion monterait ou serrerait un virage.` : a.n > 0 ? "Portance inférieure au poids : en vrai l'avion descendrait." : "Portance négative : l'avion serait poussé vers le bas.");
-  if (a.n > 9 || a.n < -3.2) w.push('Au-delà des limites structurales (+9 g / −3,2 g) : les commandes de vol électriques l\'interdiraient.');
-  if (a.M > 1.8 || (kmh > 1390 && fl.h < 3000)) w.push('Au-delà des limites publiées (Mach 1,8 ou 750 kt).');
+  const NL = C.nlim ?? [9, -3.2];
+  if (a.n > NL[0] || a.n < NL[1]) w.push(`Au-delà des limites structurales (+${NL[0]} g / −${fmt(-NL[1], 1)} g) : les commandes de vol électriques l'interdiraient.`);
+  if (a.M > (C.Mmax ?? 1.8) || (kmh > (C.kmhLow ?? 1390) && fl.h < 3000)) w.push(C.limTxt ?? 'Au-delà des limites publiées (Mach 1,8 ou 750 kt).');
   if (Math.abs(acc) > 0.3) w.push(acc > 0 ? "La poussée dépasse la traînée : l'avion accélère." : "La traînée dépasse la poussée : l'avion ralentit.");
   else w.push("Équilibre : poussée = traînée, la vitesse est stable.");
   $('#vwarn').textContent = w.join(' ');
@@ -4108,7 +4396,7 @@ const SKIN_FUS = ['fuselage', 'radome', 'karman', 'cone_arriere', 'rampe_cargo',
 const SKIN_WING = ['aile_G', 'aile_D', 'plan_horizontal', 'derive', 'sharklet_G', 'sharklet_D', 'canard_G', 'canard_D', 'moteur_int_G', 'moteur_int_D', 'moteur_ext_G', 'moteur_ext_D'];
 if (AV.skinWing) SKIN_WING.push(...AV.skinWing);
 if (AV.skinFus) SKIN_FUS.push(...AV.skinFus);
-const PAINTED = /^(fuselage|radome|karman|cone_arriere|derive|gouverne_|plan_horizontal|aile_|becs_|volets_|ailerons_|spoilers_|sharklet_|canard_|elevon_|volet_|aileron_|carenage_|rampe_|porte_cargo|moteur_(int|ext)_)/;
+const PAINTED = /^(flaperon_|stabilisateur_|trappes_|entree_air_|fuselage|radome|karman|cone_arriere|derive|gouverne_|plan_horizontal|aile_|becs_|volets_|ailerons_|spoilers_|sharklet_|canard_|elevon_|volet_|aileron_|carenage_|rampe_|porte_cargo|moteur_(int|ext)_)/;
 const KEEP_MAT = /Palette|glass|translucent|black|charcoal|dimgray|tire|gold|lime|strobe|landinglight|firebrick/i;
 const SYS_COLOR = { Carburant: 0xff9f1a, Soutes: 0x6f8fc4, Atterrisseurs: 0x9aa4b2, Systèmes: 0x35d48a, Armement: 0xff5d6c, Électrique: 0xffd84a, Air: 0x3fd0ff, Oxygène: 0x8cff6b, Eau: 0x4c8dff, Aménagements: 0x5468b8, Cellule: 0xb9c4d6 };
 const EXP = [
@@ -4290,6 +4578,10 @@ function applyControls() {
   if (AV.id === 'rafale') { const ro = 18 * c.roll; for (const s of ['int', 'ext']) { set('elevon_' + s + '_G', el * 0.8 + ro); set('elevon_' + s + '_D', el * 0.8 - ro); } set('canard_G', -0.6 * el); set('canard_D', -0.6 * el); }
   if (AV.id === 'a400m') { set('aileron_G', 25 * c.roll); set('aileron_D', -25 * c.roll); const fl = VOLETS_A400M[c.conf] ?? 0; set('volet_G', fl); set('volet_D', fl);
     set('rampe_cargo', 31 * c.ramp); set('porte_cargo', -24 * c.ramp); }
+  if (AV.id === 'f22') { const sp = c.pitch > 0 ? -25 * c.pitch : -20 * c.pitch, sr = 10 * c.roll;
+    set('stabilisateur_G', sp + sr); set('stabilisateur_D', sp - sr);
+    set('aileron_G', 25 * c.roll); set('aileron_D', -25 * c.roll); set('flaperon_G', 20 * c.roll); set('flaperon_D', -20 * c.roll);
+    set('gouverne_direction_G', 30 * c.yaw); set('gouverne_direction_D', 30 * c.yaw); }
   if (AV.id === 'concorde') { const ce = c.pitch > 0 ? -20 * c.pitch : -14 * c.pitch, cr = 15 * c.roll;
     for (const s of ['interieur', 'median', 'exterieur']) { set('elevon_' + s + '_G', ce + cr); set('elevon_' + s + '_D', ce - cr); }
     set('gouverne_direction_basse', 30 * c.yaw); set('gouverne_direction_haute', 30 * c.yaw); noseApply(); }
@@ -4437,6 +4729,7 @@ modes.composants = {
       ${AV.id === 'a400m' ? cs('conf', 'Volets', 0, 3, 1, VOLETS_A400M[c.conf] + '°') + cs('ramp', 'Rampe et porte cargo', 0, 1, .01, c.ramp > .98 ? 'ouvertes' : c.ramp < .02 ? 'fermées' : pct(c.ramp)) + `<label class="switch"><input id="spin" type="checkbox" ${c.spin ? 'checked' : ''}> Hélices en rotation</label>` : ''}
       ${AV.id === 'a320' || AV.airliner ? cs('sb', 'Aérofreins', 0, 1, .02, pct(c.sb)) + cs('conf', 'Becs / volets', 0, CONF.length - 1, 1, confTxt()) + cs('gear', 'Train', 0, 1, .01, c.gear > .5 ? 'rentré' : 'sorti') : ''}
       ${AV.id === 'concorde' ? cs('nose', 'Nez et visière', 0, 3, 1, NOSE_TXT[c.nose | 0]) + cs('gear', 'Train', 0, 1, .01, c.gear > .5 ? 'rentré' : 'sorti') : ''}
+      ${AV.gearCtl ? cs('gear', 'Train', 0, 1, .01, c.gear > .5 ? 'rentré' : 'sorti') : ''}
       ${AV.fans ? `<label class="switch"><input id="spin" type="checkbox" ${c.spin ? 'checked' : ''}> Soufflantes en rotation</label>` : ''}
       <button class="btn" id="ctlReset" style="margin-top:6px">Remettre au neutre</button>
       <div class="foot">${AV.ctlNote}</div>

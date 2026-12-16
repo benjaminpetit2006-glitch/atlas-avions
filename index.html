@@ -1908,14 +1908,49 @@ window.FICHES_F22 = {
     titre: "Train avant", groupe: "Atterrisseurs", structure: "équipement",
     materiau: "Acier à haute résistance, roue en aluminium",
     role: "Porte l'avant de l'avion au sol et sert à diriger l'avion pendant le roulage.",
-    points: ["Une seule roue, orientable par commande électrique.", "Il se rentre vers l'avant, dans un puits sous le poste de pilotage.", "Le curseur « Train » des commandes le rentre (mouvement simplifié, trappes non animées)."],
+    points: ["Une seule roue, orientable par commande électrique.", "Il se rentre vers l'avant, dans un puits sous le poste de pilotage, puis ses trappes se referment.", "Le curseur « Train » des commandes le rentre."],
     chiffres: []
   },
   train_principal: {
     titre: "Train principal", groupe: "Atterrisseurs", structure: "équipement",
     materiau: "Acier à haute résistance, freins carbone",
     role: "Encaisse l'essentiel des efforts à l'atterrissage et porte la masse de l'avion au sol.",
-    points: ["Une roue par jambe, avec amortisseur oléopneumatique et freins carbone.", "Il se loge dans le fuselage, derrière les soutes à armement.", "Rentrée simplifiée sur ce modèle."],
+    points: ["Une roue par jambe, avec amortisseur oléopneumatique et freins carbone.", "La jambe pivote vers l'avant et vers l'intérieur pour se loger dans le fuselage, derrière les soutes à armement.", "Le curseur « Train » des commandes le rentre."],
+    chiffres: []
+  },
+  train_avant_bras: {
+    titre: "Bras de liaison du train avant", groupe: "Atterrisseurs", structure: "équipement",
+    materiau: "Acier à haute résistance",
+    role: "Biellette qui relie la jambe du train avant à sa structure et l'accompagne pendant la rentrée.",
+    points: ["Elle pivote autour de son propre axe, décalé de celui de la jambe : les deux mouvements se combinent pendant la rentrée."],
+    chiffres: []
+  },
+  contrefiche_train_avant: {
+    titre: "Contrefiche du train avant", groupe: "Atterrisseurs", structure: "équipement",
+    materiau: "Acier à haute résistance",
+    role: "Bras articulé qui verrouille la jambe en position sortie et la guide pendant la rentrée.",
+    points: ["Une fois alignée, elle forme un triangle rigide avec la jambe : le train ne peut plus se replier sous la charge.", "Un vérin hydraulique la déverrouille avant la rentrée."],
+    chiffres: []
+  },
+  trappe_train_avant: {
+    titre: "Trappe du train avant", groupe: "Atterrisseurs", structure: "secondaire",
+    materiau: "Composite, bords en dents de scie",
+    role: "Ferme le puits du train avant une fois la roue rentrée.",
+    points: ["Elle s'ouvre avant la sortie du train et se referme après la rentrée, pour que le dessous reste lisse et furtif.", "Bords en dents de scie, comme toutes les trappes du F-22."],
+    chiffres: []
+  },
+  contrefiche_train_principal: {
+    titre: "Contrefiche du train principal", groupe: "Atterrisseurs", structure: "équipement",
+    materiau: "Acier à haute résistance",
+    role: "Bras de verrouillage de la jambe principale en position sortie.",
+    points: ["Il reprend une partie des efforts au freinage et à l'atterrissage."],
+    chiffres: []
+  },
+  trappe_train_principal: {
+    titre: "Trappe du train principal", groupe: "Atterrisseurs", structure: "secondaire",
+    materiau: "Composite, bords en dents de scie",
+    role: "Ferment le puits du train principal : une trappe suit la jambe, l'autre se referme en fin de rentrée.",
+    points: ["Train rentré, les trappes reconstituent la surface furtive du dessous du fuselage."],
     chiffres: []
   },
   missile: {
@@ -2245,7 +2280,7 @@ const A350_DATA = {
       exp: [[/^int_moteur_/, [1.8, -1.4, 3]], [/^int_conduit_air_/, [-0.4, -1.3, 3.2]], [/^entree_air_/, [-1.6, -0.8, 3.2]], [/^int_radar/, [-3, 0, 0]],
         [/^int_reservoir_aile_/, [0, -0.6, 4]], [/^int_reservoir_(avant|central|arriere)$/, [0, 2.6, 0]], [/^int_canon/, [0, 0.6, -3.4]],
         [/^int_soute_principale$/, [0, -2.4, 0]], [/^int_missiles_soute$/, [0, -3.6, 0]], [/^int_soute_laterale_/, [0, -1.5, 3.4]], [/^trappes_soute_laterale_/, [0, -2.2, 4.4]],
-        [/^missile_/, [0, -2.2, 5.6]], [/^int_baie_avionique$/, [-1, 2.8, 0]], [/^int_groupe_ipp$/, [2, -2.2, 0]], [/^int_puits_train/, [0, -1.4, 0]],
+        [/^missile_/, [0, -2.2, 5.6]], [/^(contrefiche|trappe)_train/, [0, -2.2, 0]], [/^int_baie_avionique$/, [-1, 2.8, 0]], [/^int_groupe_ipp$/, [2, -2.2, 0]], [/^int_puits_train/, [0, -1.4, 0]],
         [/^int_siege/, [0, 4.2, 0]], [/^int_poste_pilotage$/, [0, 2.4, 0]], [/^flaperon_/, [1.4, 0.6, 3.6]], [/^aileron_/, [1.2, 0.8, 4.4]],
         [/^derive_/, [2, 2.4, 2.2]], [/^gouverne_direction_/, [3.2, 2.8, 2.6]], [/^stabilisateur_/, [3, 0.6, 2.4]], [/^tuyeres$/, [3.4, 0, 0]], [/^train_/, [0, -2.2, 0]]],
       vol: { S: 78.04, m: 28000, cg: [10.6, 0, 1.65], lift: 2.7, nose: [0.02, 0, 1.45], canopy: [2.6, 0, 2.3], tail: [18.6, 0, 1.75],
@@ -2261,7 +2296,7 @@ const A350_DATA = {
           stall: "Au-delà d'environ 28° d'incidence, l'air ne suit plus l'extrados : il décolle en tourbillons désordonnés, la portance chute et la traînée explose. Le F-22 peut pourtant manœuvrer jusqu'à environ 60° grâce à ses tuyères vectorielles, qui remplacent les gouvernes devenues inefficaces (modèle simplifié ici).",
           supercr: "Supersonique sans post-combustion : c'est la supercroisière. Les F119 sont assez puissants à plein gaz sec pour dépasser Mach 1,5, en consommant bien moins qu'avec la post-combustion." } },
       liveryLabel: 'Peinture réelle', ctlTitle: 'Commandes de vol et train',
-      ctlNote: "Commandes simplifiées : les stabilisateurs monoblocs pivotent ensemble en tangage et en sens opposé en roulis, ailerons et flaperons braquent en roulis, les deux gouvernes de direction suivent le palonnier. Sur le vrai F-22, le calculateur des commandes de vol électriques dose chaque gouverne et oriente aussi les tuyères. Rentrée du train simplifiée, trappes non animées.",
+      ctlNote: "Commandes simplifiées : les stabilisateurs monoblocs pivotent ensemble en tangage et en sens opposé en roulis, ailerons et flaperons braquent en roulis, les deux gouvernes de direction suivent le palonnier. Sur le vrai F-22, le calculateur des commandes de vol électriques dose chaque gouverne et oriente aussi les tuyères. La rentrée du train reprend l'animation du modèle d'origine : jambes, contrefiches et trappes, les grandes trappes se refermant en fin de cycle.",
       credits: `<p>Modèle 3D extérieur : « F22 Raptor FREE », par NLM (@NLM-Group), publié sur <a href="https://sketchfab.com/3d-models/f22-raptor-free-2a64abf0866a405c865466c7642ca689" target="_blank" rel="noopener" style="color:var(--acc)">Sketchfab</a> sous licence Creative Commons Attribution (CC BY 4.0). Le modèle a été modifié : remis à la longueur et à l'envergure officielles (18,92 m, 13,56 m), pose train sorti figée, échelle d'accès retirée, missile droit recopié sur le gauche, découpé en composants (gouvernes, dérives, stabilisateurs, entrées d'air, trappes). Les conduits en S, les moteurs F119, le radar, le poste, le siège, les soutes et leurs missiles, le canon, les réservoirs et les baies ont été modélisés pour ce site.</p>
    <p class="sub">Le modèle source est un peu plus bas que le vrai (≈ 4,7 m au sommet des dérives contre 5,08 m). Les positions internes restent indicatives : l'aménagement d'un chasseur furtif n'est que très partiellement public. Les réservoirs modélisés ne contiennent qu'une partie des 8,2 t de carburant interne (environ 3 t). Le mode En vol repose sur un modèle physique simplifié.</p>`
     }
@@ -4466,7 +4501,7 @@ async function loadModel() {
     parts[name] = { pivot, meshes, key, fiche, center, size, interior, scale: 1, scaleT: 1, off, anim: null };
     const ud = node.userData || {};
     if (ud.hinge_p) { const b2t = a => new THREE.Vector3(a[0], a[2], -a[1]);
-      parts[name].hingeData = { P: b2t(ud.hinge_p), u: b2t(ud.hinge_u).normalize(), slide: b2t(ud.slide), max: ud.max_deg, type: ud.type }; }
+      parts[name].hingeData = { P: b2t(ud.hinge_p), u: b2t(ud.hinge_u).normalize(), slide: b2t(ud.slide), max: ud.max_deg, type: ud.type, phase: ud.phase }; }
   }
   prepAnims(); applyLivery(); applyLook(); updateClip();
   $('#loader').remove();
@@ -4548,7 +4583,7 @@ function prepAnims() {
     const h = hinge(p, span, front); p.anim = { ...h, kind, ang: 0, t: new THREE.Vector3(), sgn: 1 };
     const q = new THREE.Quaternion().setFromAxisAngle(h.u, 0.1), c = p.center.clone().sub(h.P).applyQuaternion(q).add(h.P);
     if (kind === 'rudder') p.anim.sgn = c.z > p.center.z ? 1 : -1; else p.anim.sgn = c.y < p.center.y ? 1 : -1; };
-  for (const n in parts) { const h = parts[n].hingeData; if (h) parts[n].anim = { P: h.P, u: h.u, slide: h.slide, max: h.max, kind: h.type, ang: 0, t: new THREE.Vector3(), sgn: 1 }; }
+  for (const n in parts) { const h = parts[n].hingeData; if (h) parts[n].anim = { P: h.P, u: h.u, slide: h.slide, max: h.max, kind: h.type, phase: h.phase, ang: 0, t: new THREE.Vector3(), sgn: 1 }; }
   for (const n of ['elevon_int_G', 'elevon_int_D', 'elevon_ext_G', 'elevon_ext_D', 'canard_G', 'canard_D']) def(n, 'z', true, 'surf');
   def('gouverne_direction', 'y', true, 'rudder'); def('gouverne_profondeur_G', 'z', true, 'surf'); def('gouverne_profondeur_D', 'z', true, 'surf');
   if (AV.id === 'a400m') { for (const n of ['aileron_G', 'aileron_D', 'volet_G', 'volet_D', 'rampe_cargo']) def(n, 'z', true, 'surf'); def('porte_cargo', 'z', false, 'surf'); }
@@ -4572,7 +4607,7 @@ function applyControls() {
     else if (a.kind === 'spoilers') deg = Math.min(a.max, Math.max(0, G ? -c.roll : c.roll) * 35 + c.sb * 40) - (AV.spoilerDroop && !c.sb ? Math.min(12, fl * 0.33) * (1 - Math.min(1, Math.abs(c.roll) * 3)) : 0);
     else if (a.kind === 'volets') deg = fl;
     else if (a.kind === 'becs') deg = Math.min(a.max, sl);
-    else if (a.kind === 'gear') deg = a.max * c.gear;
+    else if (a.kind === 'gear') { const ph = a.phase, g = ph ? Math.min(1, Math.max(0, (c.gear - ph[0]) / (ph[1] - ph[0]))) : c.gear; deg = a.max * g; }   // phase : part du cycle où la pièce bouge
     a.ang = deg * Math.PI / 180; a.t.copy(a.slide).multiplyScalar(Math.max(0, deg) / a.max); }
   const el = c.pitch > 0 ? -30 * c.pitch : -17 * c.pitch; set('gouverne_profondeur_G', el); set('gouverne_profondeur_D', el); set('gouverne_direction', -25 * c.yaw);
   if (AV.id === 'rafale') { const ro = 18 * c.roll; for (const s of ['int', 'ext']) { set('elevon_' + s + '_G', el * 0.8 + ro); set('elevon_' + s + '_D', el * 0.8 - ro); } set('canard_G', -0.6 * el); set('canard_D', -0.6 * el); }

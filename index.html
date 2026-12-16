@@ -177,7 +177,7 @@ button.item{background:none;border:0;width:100%;text-align:left;font:inherit}
 <header id="topbar">
   <button id="toggleSide" title="Réduire ou afficher le menu">☰</button>
   <div class="brand"><span class="logo">✈</span><div><b>A320neo</b><small>Atlas technique interactif</small></div></div>
-  <select id="avionSel" aria-label="Choisir l'avion"><option value="a320">Airbus A320neo</option><option value="rafale">Dassault Rafale</option><option value="a400m">Airbus A400M Atlas</option><option value="a350">Airbus A350-900</option></select>
+  <select id="avionSel" aria-label="Choisir l'avion"><option value="a320">Airbus A320neo</option><option value="rafale">Dassault Rafale</option><option value="a400m">Airbus A400M Atlas</option><option value="a350">Airbus A350-900</option><option value="concorde">Concorde</option></select>
   <nav id="modes">
     <button data-mode="composants" class="on">Composants</button>
     <button data-mode="circuits">Circuits</button>
@@ -1463,6 +1463,352 @@ const F = window.FICHES_A350 = {
 })();
 </script>
 <script>
+// Fiches du Concorde (Aérospatiale / British Aircraft Corporation). Une fiche par clé de composant (nom du nœud .glb sans le suffixe _G / _D ni le numéro).
+// Repère avion : x vers l'arrière depuis la pointe avant (m), y vers la droite, z vers le haut (sol = 0, train sorti).
+// Chiffres : données constructeur et Air France publiées ; positions internes indicatives.
+(function () {
+const elevon = (pos, detail) => ({
+  titre: `Élevon ${pos}`, groupe: "Voilure", structure: "secondaire",
+  materiau: "Alliage d'aluminium AU2GN, nid d'abeille métallique",
+  role: `Gouverne de bord de fuite qui fait à la fois le travail de la profondeur et des ailerons, d'où son nom (élevateur + aileron). Le Concorde n'a pas d'empennage horizontal : ses six élevons, trois par aile, assurent seuls le tangage et le roulis.`,
+  points: [
+    "En tangage, les élevons des deux ailes braquent ensemble ; en roulis, ceux d'une aile montent pendant que ceux de l'autre descendent. Les deux ordres s'additionnent.",
+    "Premier avion de ligne à commandes de vol électriques (analogiques) : le manche envoie un signal électrique aux servocommandes, avec une transmission mécanique de secours.",
+    "Chaque élevon est actionné par une servocommande alimentée par deux circuits hydrauliques indépendants à 280 bar.",
+    detail,
+    "Le curseur « Tangage » et le curseur « Roulis » des commandes les font braquer."
+  ],
+  chiffres: [["Élevons sur l'avion", "6"], ["Pression hydraulique", "280 bar (4 000 psi)"]]
+});
+const F = window.FICHES_CONCORDE = {
+  fuselage: {
+    titre: "Fuselage", groupe: "Cellule", structure: "primaire",
+    materiau: "Alliage d'aluminium AU2GN (Hiduminium RR58), choisi pour sa tenue à 120 °C pendant des milliers d'heures",
+    role: "Longue poutre très effilée qui porte la cabine de 100 passagers, le poste de pilotage et les soutes. Sa section étroite limite la traînée d'onde à Mach 2.",
+    points: [
+      "À Mach 2, le frottement de l'air chauffe la peau jusqu'à environ 127 °C sur la pointe avant et autour de 90 °C sur le reste du fuselage.",
+      "Sous l'effet de cette chaleur, l'avion s'allonge de 15 à 25 cm en croisière : la structure, les câbles et les canalisations sont montés pour glisser.",
+      "Les hublots sont tout petits, environ la taille d'une main, pour limiter la vitesse de dépressurisation si l'un d'eux cédait à 18 000 m.",
+      "Peinture blanche spéciale, très réfléchissante, pour renvoyer le rayonnement solaire et ne pas ajouter à l'échauffement.",
+      "La cabine reste pressurisée à une altitude équivalente d'environ 1 800 m alors que l'avion vole jusqu'à 18 300 m."
+    ],
+    chiffres: [["Longueur hors tout", "61,66 m"], ["Largeur extérieure", "2,88 m"], ["Hauteur extérieure", "3,32 m"], ["Largeur de cabine", "2,63 m"], ["Hauteur sous plafond", "1,96 m"], ["Masse max au décollage", "185 t"]]
+  },
+  nez_basculant: {
+    titre: "Nez basculant", groupe: "Cellule", structure: "secondaire",
+    materiau: "Alliage d'aluminium, pointe en composite transparente aux ondes du radar",
+    role: "Toute la pointe avant pivote vers le bas autour d'une charnière située sous le pare-brise. Sans ce dispositif, les pilotes ne verraient pas la piste.",
+    points: [
+      "L'aile delta du Concorde ne porte assez à basse vitesse qu'avec un grand angle d'attaque : l'avion arrive à l'atterrissage nettement cabré, le nez masquant la piste.",
+      "Quatre positions : relevé avec la visière levée pour le vol supersonique ; visière baissée et nez à 0° pour le vol subsonique ; 5° pour le roulage et le décollage ; 12,5° pour l'atterrissage.",
+      "Il est manœuvré par des vérins hydrauliques et des vis sans fin, avec un système de secours.",
+      "Le curseur « Nez et visière » des commandes reproduit les quatre positions."
+    ],
+    chiffres: [["Braquage au décollage", "5°"], ["Braquage à l'atterrissage", "12,5°"]]
+  },
+  visiere: {
+    titre: "Visière", groupe: "Cellule", structure: "secondaire",
+    materiau: "Cadre métallique, vitres en verre résistant à la chaleur",
+    role: "Carénage vitré qui coulisse devant le pare-brise. Levée, elle prolonge la pointe avant en un cône lisse et protège le pare-brise de l'échauffement à Mach 2.",
+    points: [
+      "Visière levée, les pilotes voient vers l'avant à travers ses propres vitres, avec un champ réduit qui suffit en croisière.",
+      "Elle s'abaisse en glissant vers l'avant et vers le bas, dans le nez, avant que celui-ci ne bascule.",
+      "Sur ce modèle, elle suit le nez quand il bascule à 5° puis à 12,5°."
+    ],
+    chiffres: []
+  },
+  aile: {
+    titre: "Aile delta ogivale", groupe: "Voilure", structure: "primaire",
+    materiau: "Alliage d'aluminium AU2GN, longerons multiples et revêtements usinés dans la masse",
+    role: "Aile en delta à bord d'attaque en forme d'ogive, très mince, conçue d'abord pour le vol à Mach 2. Elle porte les moteurs et contient l'essentiel du carburant.",
+    points: [
+      "Elle n'a ni becs ni volets : à basse vitesse, l'air s'enroule en deux grands tourbillons au-dessus du bord d'attaque, et leur dépression crée une portance supplémentaire.",
+      "Ce mode de portance exige un fort angle d'attaque, d'où le long train d'atterrissage et le nez basculant.",
+      "Son épaisseur relative ne dépasse pas 3 % à l'emplanture et descend vers 2 % au bout : c'est ce qui réduit la traînée d'onde.",
+      "Son bord d'attaque est cambré et vrillé pour garder un écoulement sain du subsonique au supersonique.",
+      "À Mach 2, le centre de poussée de l'aile recule d'environ 2 m : le carburant est transféré vers l'arrière pour suivre ce déplacement (voir les réservoirs d'équilibrage)."
+    ],
+    chiffres: [["Envergure", "25,60 m"], ["Surface", "358,25 m²"], ["Flèche du bord d'attaque", "≈ 75° puis ≈ 55°"], ["Corde à l'emplanture", "≈ 27,7 m"]]
+  },
+  elevon_interieur: elevon("intérieur", "L'élevon intérieur est placé entre le fuselage et la nacelle, là où le bord de fuite est le plus éloigné du centre de gravité."),
+  elevon_median: elevon("médian", "L'élevon médian est placé juste à l'extérieur de la nacelle."),
+  elevon_exterieur: elevon("extérieur", "L'élevon extérieur, en bout d'aile, a le plus grand bras de levier en roulis."),
+  derive: {
+    titre: "Dérive", groupe: "Empennages", structure: "primaire",
+    materiau: "Alliage d'aluminium",
+    role: "Unique surface d'empennage du Concorde : elle assure la stabilité de route. Il n'y a pas de plan horizontal, ce rôle revient à l'aile et aux élevons.",
+    points: ["Très en flèche et assez haute pour rester efficace à grand angle d'attaque, quand l'aile delta masque partiellement l'arrière.", "Elle porte la gouverne de direction en deux parties."],
+    chiffres: [["Hauteur de l'avion", "12,20 m"]]
+  },
+  gouverne_direction_basse: {
+    titre: "Gouverne de direction inférieure", groupe: "Empennages", structure: "secondaire",
+    materiau: "Alliage d'aluminium, nid d'abeille",
+    role: "Partie basse de la gouverne de direction. Elle fait pivoter l'avion autour de son axe vertical, en lacet.",
+    points: ["La gouverne est coupée en deux sections, chacune avec sa propre servocommande, pour qu'une panne n'immobilise pas toute la surface.", "En cas de panne d'un moteur au décollage, elle compense la poussée dissymétrique des deux moteurs restants du même côté.", "Le curseur « Palonnier » des commandes la fait braquer."],
+    chiffres: [["Débattement", "≈ ±30°"]]
+  },
+  gouverne_direction_haute: {
+    titre: "Gouverne de direction supérieure", groupe: "Empennages", structure: "secondaire",
+    materiau: "Alliage d'aluminium, nid d'abeille",
+    role: "Partie haute de la gouverne de direction, commandée par sa propre servocommande.",
+    points: ["Elle braque avec la section basse sous l'action du palonnier.", "Les deux sections sont alimentées par des circuits hydrauliques différents."],
+    chiffres: []
+  },
+  nacelle: {
+    titre: "Nacelle bimoteur", groupe: "Propulsion", structure: "secondaire",
+    materiau: "Alliages d'aluminium et de titane, acier près des parties chaudes",
+    role: "Carénage sous l'aile qui regroupe deux moteurs côte à côte avec leurs entrées d'air et leurs tuyères. Il y en a une par aile.",
+    points: [
+      "Elle mesure plus de 11 m de long : l'essentiel de cette longueur sert à l'entrée d'air, qui ralentit l'air avant le moteur.",
+      "L'entrée d'air est rectangulaire, placée sous l'intrados, où l'aile a déjà comprimé et redressé l'écoulement.",
+      "Les deux moteurs d'une nacelle sont séparés par une cloison pour qu'un incident sur l'un ne gagne pas l'autre."
+    ],
+    chiffres: [["Nacelles", "2"], ["Moteurs par nacelle", "2"]]
+  },
+  tuyere: {
+    titre: "Tuyère secondaire et inverseur", groupe: "Propulsion", structure: "équipement",
+    materiau: "Alliages de nickel et de titane résistants à la chaleur",
+    role: "Tuyère de sortie à section variable, formée de deux paupières articulées. Elle adapte la détente des gaz à la vitesse de vol et sert d'inverseur de poussée.",
+    points: [
+      "À Mach 2, la tuyère fournit à elle seule près d'un tiers de la poussée de l'ensemble propulsif, grâce à sa forme convergente puis divergente.",
+      "Au sol, les deux paupières se referment derrière le moteur et renvoient les gaz vers l'avant pour freiner l'avion.",
+      "À basse vitesse, elles s'écartent pour admettre de l'air extérieur et réduire le bruit du jet."
+    ],
+    chiffres: [["Part de la poussée à Mach 2", "≈ 29 %"]]
+  },
+  train_avant: {
+    titre: "Train avant", groupe: "Atterrisseurs", structure: "équipement",
+    materiau: "Acier à haute résistance, roues en alliage léger",
+    role: "Jambe orientable à deux roues qui supporte l'avant de l'avion et permet de le diriger au sol.",
+    points: ["Il se rentre vers l'avant, dans un puits sous le plancher de la cabine.", "Sa grande longueur, comme celle du train principal, donne l'angle de cabrage nécessaire au décollage d'une aile delta.", "Le curseur « Train » des commandes le rentre."],
+    chiffres: [["Roues", "2"]]
+  },
+  train_principal: {
+    titre: "Train principal", groupe: "Atterrisseurs", structure: "équipement",
+    materiau: "Acier à haute résistance, roues en alliage léger, freins à disques",
+    role: "Jambe à bogie de quatre roues sous chaque aile, qui porte l'essentiel du poids au sol.",
+    points: [
+      "Il se rentre vers l'intérieur, sous le fuselage ; la jambe se raccourcit pendant la rentrée pour tenir dans le puits.",
+      "Les jambes sont très longues car l'avion décolle et atterrit avec un grand angle d'attaque.",
+      "Les freins encaissent une énergie énorme lors d'un décollage interrompu ; ils sont refroidis par des ventilateurs entre deux vols."
+    ],
+    chiffres: [["Roues par jambe", "4"], ["Voie", "≈ 7,7 m"]]
+  },
+  bequille_queue: {
+    titre: "Roulette de queue", groupe: "Atterrisseurs", structure: "équipement",
+    materiau: "Acier, petites roues jumelées",
+    role: "Petite jambe rétractable sous l'arrière du fuselage, qui protège la queue si l'avion est trop cabré au décollage ou à l'atterrissage.",
+    points: ["Elle sort et rentre avec les autres trains.", "Elle n'est pas faite pour porter l'avion : elle encaisse seulement un contact accidentel avec la piste."],
+    chiffres: []
+  },
+  int_poste_pilotage: {
+    titre: "Poste de pilotage", groupe: "Aménagements", structure: "équipement",
+    materiau: "Panneaux d'instruments analogiques, sièges réglables",
+    role: "Poste pour trois membres d'équipage : commandant à gauche, copilote à droite et officier mécanicien navigant, assis derrière, face à un grand pupitre sur la paroi droite.",
+    points: [
+      "Tous les instruments sont analogiques : cadrans de vol pour chaque pilote, colonnes d'instruments moteurs au centre.",
+      "Le pupitre du mécanicien surveille les moteurs, le carburant et son transfert pour le centrage, l'électricité, l'hydraulique et la pressurisation.",
+      "Les manches en « cornes de bélier » commandent les élevons par signal électrique.",
+      "Le pylône central porte les quatre manettes de poussée, avec la commande de réchauffe.",
+      "Un strapontin accueille un quatrième occupant, observateur ou instructeur."
+    ],
+    chiffres: [["Équipage technique", "3"]]
+  },
+  int_cabine_passagers: {
+    titre: "Cabine passagers", groupe: "Aménagements", structure: "équipement",
+    materiau: "Sièges cuir sur armature en alliage léger, coffres en composite",
+    role: "Deux cabines en configuration 2 + 2 de part et d'autre d'une allée centrale : 40 places à l'avant et 60 à l'arrière.",
+    points: [
+      "Configuration commerciale habituelle de 100 places, toutes en une seule classe haut de gamme.",
+      "Les coffres à bagages sont petits : le fuselage étroit ne laisse que peu de place au-dessus des sièges.",
+      "Un affichage dans la cabine indiquait aux passagers le nombre de Mach atteint.",
+      "Paris – New York se faisait en environ 3 h 30 contre plus de 7 h en subsonique."
+    ],
+    chiffres: [["Sièges sur le modèle", "100"], ["Configuration", "2 + 2"], ["Pas des sièges", "≈ 97 cm"]]
+  },
+  int_plancher_cabine: {
+    titre: "Plancher de cabine", groupe: "Cellule", structure: "primaire",
+    materiau: "Panneaux sandwich sur traverses en alliage d'aluminium",
+    role: "Plancher qui porte les sièges sur des rails, du poste de pilotage à la soute arrière. En dessous passent les puits de train, la soute avant et les systèmes.",
+    points: ["Il sépare la cabine des volumes sous plancher, comme sur tous les avions de ligne.", "Les rails permettent de modifier l'écartement des rangées."],
+    chiffres: []
+  },
+  int_offices_toilettes: {
+    titre: "Offices et toilettes", groupe: "Aménagements", structure: "équipement",
+    materiau: "Caissons en alliage léger et inox",
+    role: "Trois zones de service : à l'avant derrière le poste, au milieu entre les deux cabines et à l'arrière. Elles regroupent offices, fours, chariots et toilettes.",
+    points: ["Les repas étaient préparés au sol puis réchauffés à bord dans les fours.", "Les portes passagers s'ouvrent dans ces zones de service."],
+    chiffres: [["Zones de service", "3"]]
+  },
+  int_moteur: {
+    titre: "Moteur Olympus 593 Mk 610", groupe: "Propulsion", structure: "équipement",
+    materiau: "Titane pour les compresseurs, alliages de nickel pour la chambre et les turbines",
+    role: "Turboréacteur à double corps avec réchauffe, développé par Rolls-Royce et la Snecma. Il est conçu pour fonctionner en continu à Mach 2, une première pour un avion de ligne.",
+    points: [
+      "Deux corps : compresseur basse pression à 7 étages entraîné par une turbine à un étage, compresseur haute pression à 7 étages entraîné par une autre turbine à un étage.",
+      "La réchauffe injecte du carburant après la turbine. Elle sert au décollage et pour franchir la zone transsonique, entre Mach 0,95 et Mach 1,7 environ.",
+      "En croisière à Mach 2, la réchauffe est coupée : l'avion vole en supersonique sans post-combustion.",
+      "Sous le moteur, le boîtier d'accessoires entraîne un alternateur à vitesse constante, une pompe hydraulique et les pompes carburant.",
+      "La couronne dorée autour de la chambre est la rampe qui alimente les brûleurs en carburant."
+    ],
+    chiffres: [["Poussée avec réchauffe", "169 kN"], ["Poussée sans réchauffe", "≈ 140 kN"], ["Taux de compression", "15,5"], ["Longueur du moteur seul", "≈ 4,0 m"], ["Masse", "≈ 3,2 t"]]
+  },
+  int_entree_air: {
+    titre: "Entrée d'air à géométrie variable", groupe: "Propulsion", structure: "équipement",
+    materiau: "Alliages d'aluminium et de titane, rampes mobiles",
+    role: "Conduit rectangulaire qui ralentit l'air de Mach 2 à environ Mach 0,5 avant le compresseur, par une suite d'ondes de choc contrôlées.",
+    points: [
+      "Deux rampes mobiles au plafond du conduit, l'avant et l'arrière, s'abaissent en supersonique pour former un col qui positionne les ondes de choc.",
+      "Une porte de décharge sous le conduit évacue l'excès d'air ; un petit volet auxiliaire admet de l'air en plus à basse vitesse.",
+      "Les rampes sont pilotées par des calculateurs numériques, une première sur un avion de ligne.",
+      "À Mach 2, c'est l'entrée d'air qui fournit la plus grande part de la poussée de l'ensemble propulsif par la compression qu'elle produit.",
+      "Les rampes sont représentées ici en position de croisière supersonique."
+    ],
+    chiffres: [["Part de la poussée à Mach 2", "≈ 63 %"], ["Moteur seul", "≈ 8 %"]]
+  },
+  int_reservoir_avant: {
+    titre: "Réservoir d'équilibrage avant", groupe: "Carburant", structure: "primaire",
+    materiau: "Caisson structural de voilure rendu étanche",
+    role: "Réservoirs 9 (à gauche) et 10 (à droite), à l'avant de l'aile. Ils servent à déplacer le centre de gravité de l'avion en y pompant ou en en retirant du carburant.",
+    points: [
+      "En accélérant vers Mach 2, le point d'application de la portance recule d'environ 2 m. Sans correction, l'avion piquerait du nez.",
+      "Plutôt que de braquer les élevons en permanence, ce qui coûterait de la traînée, le mécanicien navigant fait pomper le carburant de ces réservoirs vers le réservoir 11, à l'arrière.",
+      "En décélération, le transfert se fait dans l'autre sens pour ramener le centre de gravité vers l'avant.",
+      "Ce principe relie directement la conception de l'avion au calcul du centrage."
+    ],
+    chiffres: [["Recul du centre de gravité", "≈ 2 m"]]
+  },
+  int_reservoir_nourrice: {
+    titre: "Réservoir nourrice", groupe: "Carburant", structure: "primaire",
+    materiau: "Caisson de voilure étanche, pompes immergées",
+    role: "Réservoirs 1 à 4, un par moteur. Les autres réservoirs les remplissent en permanence, et chacun alimente directement son moteur.",
+    points: ["Ils restent pleins aussi longtemps que possible, quelle que soit l'attitude de l'avion.", "Chaque nourrice a ses pompes de gavage."],
+    chiffres: [["Nourrices", "4"]]
+  },
+  int_reservoir_principal: {
+    titre: "Réservoir principal de voilure", groupe: "Carburant", structure: "primaire",
+    materiau: "Caisson structural de voilure rendu étanche",
+    role: "Grands réservoirs intégrés à l'aile, entre les longerons, qui contiennent l'essentiel du carburant.",
+    points: [
+      "Le carburant sert aussi de puits de chaleur : il refroidit l'air de climatisation et l'huile hydraulique avant d'être brûlé.",
+      "Le carburant représente plus de la moitié de la masse au décollage.",
+      "L'encoche visible correspond au puits du train principal."
+    ],
+    chiffres: [["Capacité totale de l'avion", "119 500 L (≈ 95,7 t)"], ["Réservoirs sur l'avion", "13"]]
+  },
+  int_reservoir_arriere: {
+    titre: "Réservoir d'équilibrage arrière n° 11", groupe: "Carburant", structure: "primaire",
+    materiau: "Caisson étanche dans le cône arrière du fuselage",
+    role: "Réservoir le plus en arrière de l'avion, sous la dérive. On y pompe du carburant pendant l'accélération supersonique pour faire reculer le centre de gravité.",
+    points: ["Très éloigné du centre de gravité, il déplace beaucoup le centrage pour une masse de carburant modeste.", "Il est vidé vers l'avant en fin de croisière, avant la descente."],
+    chiffres: []
+  },
+  int_circuit_transfert: {
+    titre: "Circuit de transfert de carburant", groupe: "Carburant", structure: "équipement",
+    materiau: "Canalisations en alliage léger, pompes électriques",
+    role: "Galeries qui relient les réservoirs d'équilibrage avant au réservoir 11, en passant sous le plancher.",
+    points: ["Le mécanicien navigant pilote les transferts depuis son pupitre en surveillant la position du centre de gravité.", "Les pompes de transfert sont réversibles en fonctionnement : vers l'arrière en accélération, vers l'avant en décélération."],
+    chiffres: []
+  },
+  int_soute_avant: {
+    titre: "Soute sous plancher", groupe: "Soutes", structure: "équipement",
+    materiau: "Plancher de soute et filets",
+    role: "Soute à bagages chargés en vrac sous la cabine, entre le puits du train avant et la voilure.",
+    points: ["Le fuselage étroit ne permet pas d'utiliser des conteneurs : les bagages sont rangés à la main.", "Position et volume indicatifs."],
+    chiffres: []
+  },
+  int_soute_arriere: {
+    titre: "Soute arrière", groupe: "Soutes", structure: "équipement",
+    materiau: "Plancher de soute et filets",
+    role: "Soute pressurisée au même niveau que la cabine, derrière l'office arrière, accessible par une porte extérieure.",
+    points: ["Le volume total des soutes du Concorde reste modeste, autour de 20 m³.", "Position et volume indicatifs."],
+    chiffres: [["Volume total des soutes", "≈ 20 m³"]]
+  },
+  int_fond_pressurisation: {
+    titre: "Cloison étanche arrière", groupe: "Cellule", structure: "primaire",
+    materiau: "Alliage d'aluminium, dôme raidi",
+    role: "Dôme qui ferme la partie pressurisée du fuselage à l'arrière. Derrière lui, la queue n'est pas pressurisée et abrite le réservoir 11.",
+    points: ["Sa forme bombée lui permet de travailler en tension sous la différence de pression, comme une membrane.", "Position indicative."],
+    chiffres: []
+  },
+  int_puits_train_avant: {
+    titre: "Puits du train avant", groupe: "Atterrisseurs", structure: "secondaire",
+    materiau: "Alliage d'aluminium",
+    role: "Logement sous le plancher dans lequel le train avant se replie vers l'avant.",
+    points: ["Les vérins de rentrée prennent appui sur sa structure."],
+    chiffres: []
+  },
+  int_puits_train_principal: {
+    titre: "Puits du train principal", groupe: "Atterrisseurs", structure: "secondaire",
+    materiau: "Alliage d'aluminium",
+    role: "Logement sous le fuselage et l'emplanture des ailes, où les deux trains principaux se replient côte à côte.",
+    points: ["Les vérins de relevage sont alimentés par les circuits hydrauliques vert et jaune.", "Il interrompt les réservoirs de voilure, d'où leur encoche."],
+    chiffres: []
+  },
+  int_baie_avionique: {
+    titre: "Baie électronique", groupe: "Électrique", structure: "équipement",
+    materiau: "Racks en alliage léger, boîtiers électroniques",
+    role: "Étagères sous le poste de pilotage qui regroupent les calculateurs : commandes de vol, entrées d'air, navigation, radios.",
+    points: ["La plupart des équipements sont refroidis par de l'air prélevé sur la climatisation.", "Disposition indicative."],
+    chiffres: []
+  },
+  int_batteries: {
+    titre: "Batteries", groupe: "Électrique", structure: "équipement",
+    materiau: "Accumulateurs",
+    role: "Réserve d'énergie électrique pour le démarrage des systèmes au sol et les secours en vol.",
+    points: ["Le Concorde n'a pas de groupe auxiliaire de puissance : au sol, il dépend d'un groupe électrique et d'un groupe d'air extérieurs pour démarrer."],
+    chiffres: []
+  },
+  int_oxygene: {
+    titre: "Bouteilles d'oxygène de l'équipage", groupe: "Oxygène", structure: "équipement",
+    materiau: "Bouteilles haute pression",
+    role: "Réserve d'oxygène pour les masques de l'équipage en cas de dépressurisation ou de fumée.",
+    points: ["À 18 000 m, la conscience utile sans oxygène ne dure que quelques secondes : les masques doivent se poser très vite.", "Position indicative."],
+    chiffres: []
+  },
+  int_radar_meteo: {
+    titre: "Radar météo", groupe: "Systèmes", structure: "équipement",
+    materiau: "Antenne parabolique orientable",
+    role: "Antenne logée dans la pointe avant, qui détecte les orages et les zones de précipitations devant l'avion.",
+    points: ["Elle bascule avec le nez.", "La pointe qui la recouvre est transparente aux ondes radar."],
+    chiffres: []
+  },
+  int_verins_nez: {
+    titre: "Vérins du nez et de la visière", groupe: "Systèmes", structure: "équipement",
+    materiau: "Vérins hydrauliques et vis sans fin",
+    role: "Mécanisme qui fait basculer le nez et coulisser la visière.",
+    points: ["Un moteur hydraulique entraîne des vis sans fin ; un circuit de secours permet d'abaisser le nez en cas de panne.", "Le nez doit être verrouillé dans chaque position pour encaisser les efforts aérodynamiques."],
+    chiffres: []
+  },
+  int_groupes_clim: {
+    titre: "Groupes de climatisation", groupe: "Air", structure: "équipement",
+    materiau: "Échangeurs, turbines de refroidissement",
+    role: "Quatre groupes, un par moteur, qui refroidissent l'air chaud prélevé sur les compresseurs pour climatiser et pressuriser la cabine.",
+    points: [
+      "À Mach 2, l'air extérieur arrive déjà très chaud dans les échangeurs : le carburant sert de source froide supplémentaire.",
+      "Chaque groupe comprend un échangeur et une turbine de refroidissement, la machine à cycle d'air.",
+      "Disposition indicative."
+    ],
+    chiffres: [["Groupes", "4"]]
+  },
+  int_baches_hydrauliques: {
+    titre: "Bâches hydrauliques", groupe: "Systèmes", structure: "équipement",
+    materiau: "Réservoirs pressurisés",
+    role: "Réservoirs des trois circuits hydrauliques, vert, bleu et jaune, qui actionnent les gouvernes, le train, le nez et les rampes d'entrée d'air.",
+    points: ["Le Concorde travaille à 280 bar, plus que les avions de ligne de son époque, pour réduire la taille des servocommandes.", "Chaque gouverne est alimentée par deux circuits différents.", "Position indicative."],
+    chiffres: [["Circuits", "3"], ["Pression", "280 bar"]]
+  },
+  int_reservoir_eau: {
+    titre: "Réservoir d'eau", groupe: "Eau", structure: "équipement",
+    materiau: "Réservoir en composite",
+    role: "Eau potable pour les offices et les toilettes.",
+    points: ["Position indicative."],
+    chiffres: []
+  }
+};
+})();
+</script>
+<script>
 // Registre des avions du site : chaque appareil = un modèle .glb, ses fiches et ses réglages de vue.
 // Pour ajouter un avion : un bloc ici, un fichier de fiches, un .glb, et une ligne dans le sélecteur de index.html.
 // Données de l'A350-900 pour les onglets Structure, Centrage et Performances (mêmes tableaux que pour l'A320, plus haut).
@@ -1616,6 +1962,25 @@ const A350_DATA = {
       ctlNote: "Braquages indicatifs. Les volets tournent autour d'une charnière placée sous l'aile et les spoilers s'abaissent pour les suivre, comme sur le vrai A350. Le bec intérieur bascule, les six autres avancent sur un arc. Les soufflantes tournent très lentement pour rester lisibles. Rentrée du train simplifiée, sans les trappes.",
       credits: `<p>Modèle 3D extérieur : « A350-900 Lufthansa », par arya.g.winarto, publié sur <a href="https://sketchfab.com/3d-models/a350-900-lufthansa-09f4a206ec89489b82609b6df630dc85" target="_blank" rel="noopener" style="color:var(--acc)">Sketchfab</a> sous licence Creative Commons Attribution (CC BY 4.0). Le modèle a été modifié : remis aux cotes officielles (longueur 66,80 m, envergure 64,75 m, hauteur 17,05 m, fuselage de 5,96 m), rendu symétrique, soufflantes allégées, marquages de compagnie retirés. Les gouvernes (becs, volets, spoilers, ailerons, profondeur, direction) et le radôme ont été découpés dans la peau.</p>
    <p class="sub">Les trains d'atterrissage et tous les composants internes ont été modélisés pour ce site : leurs formes sont simplifiées et leurs positions indicatives. Le modèle source n'a pas de train et montre l'aile dans sa forme en vol, fléchie vers le haut. Le nombre et les limites des panneaux de bord d'attaque et de bord de fuite sont approchés.</p>`
+    },
+    concorde: {
+      id: 'concorde', nom: 'Concorde', sous: 'Avion de ligne supersonique', titre: 'Concorde interactif',
+      glb: 'concorde.glb', embed: 'CONCORDE_GLB', fiches: window.FICHES_CONCORDE, cx: 30.8, explodeK: 1.35, shadow: 42, fog: [150, 360], maxDist: 220,
+      views: { iso: { t: [30.8, 5, 0], p: [72, 31, 50] }, dessus: { t: [30.8, 0, 0], p: [30.8, 88, 0.01] }, cote: { t: [30.8, 6, 0], p: [30.8, 7, 74] }, face: { t: [30.8, 6, 0], p: [-48, 8, 0.01] } },
+      clip: { longi: [-13, 13], trans: [0, 62], horiz: [0, 12.5] }, clip0: { longi: 0, trans: 9.5, horiz: 5.6 },
+      modes: ['composants'],
+      skinFus: ['nez_basculant', 'visiere'],
+      skinWing: ['nacelle_G', 'nacelle_D', 'elevon_interieur_G', 'elevon_interieur_D', 'elevon_median_G', 'elevon_median_D', 'elevon_exterieur_G', 'elevon_exterieur_D', 'gouverne_direction_basse', 'gouverne_direction_haute'],
+      exp: [[/^nez_basculant$/, [-3, 1.2, 0]], [/^visiere$/, [-2, 3.2, 0]], [/^int_radar_meteo$/, [-4.6, 1.2, 0]], [/^nacelle_/, [0, -2.2, 3.4]], [/^tuyere_/, [3.4, -2.2, 3.4]],
+        [/^int_entree_air_/, [-1.6, -2.0, 3.4]], [/^int_moteur_/, [1.4, -2.0, 3.4]], [/^elevon_/, [2, 0.6, 3.4]], [/^gouverne_direction_/, [3, 2.6, 0]],
+        [/^int_reservoir_(avant|nourrice|principal)_/, [0, -0.5, 3.4]], [/^int_reservoir_arriere$/, [1.6, 2.2, 0]], [/^int_circuit_transfert$/, [0, -1.3, 0]],
+        [/^int_soute_avant$/, [0, -2.1, 0]], [/^int_soute_arriere$/, [1.4, 1.8, 0]], [/^int_groupes_clim$/, [0, -2.5, 0]], [/^int_baches_hydrauliques$/, [0, -2.5, 0]],
+        [/^int_reservoir_eau$/, [0, -2.3, 0]], [/^int_offices_toilettes$/, [0, 2.3, 0]], [/^int_verins_nez$/, [-1, -1.6, 0]], [/^int_oxygene$/, [0, -1.9, 0]],
+        [/^int_baie_avionique$/, [0, -1.9, 0]], [/^int_batteries$/, [0, -2.3, 0]], [/^bequille_queue$/, [0, -1.6, 0]], [/^int_puits_train_principal$/, [0, -1.1, 0]]],
+      liveryLabel: 'Peinture réelle (blanc très réfléchissant)', ctlTitle: 'Commandes de vol, nez basculant et train',
+      ctlNote: "Débattements indicatifs. Les six élevons combinent tangage et roulis, les deux sections de la gouverne de direction braquent ensemble. Le curseur « Nez et visière » reproduit les quatre positions réelles : la visière s'abaisse avant que le nez ne bascule, et remonte après lui. Rentrée des trains simplifiée, sans les trappes.",
+      credits: `<p>Modèle 3D extérieur : « Concorde – Supersonic Passenger Jet (3D Model) », par noah.widarsson, publié sur <a href="https://sketchfab.com/3d-models/concorde-supersonic-passenger-jet-3d-model-b8765c30e70f469ab1bdb25f3885c215" target="_blank" rel="noopener" style="color:var(--acc)">Sketchfab</a> sous licence Creative Commons Attribution (CC BY 4.0). Le modèle a été modifié : remis à la longueur, à l'envergure et à la hauteur officielles (61,66 m, 25,60 m, 12,20 m), nacelles élargies, marquages de compagnie retirés. Les élevons, les deux sections de la gouverne de direction et le nez basculant ont été découpés dans la peau ; la visière levée, la roulette de queue et les tuyères ont été modélisées.</p>
+   <p class="sub">Tous les composants internes ont été modélisés pour ce site : leurs formes sont simplifiées et leurs positions indicatives. Le fuselage du modèle source est un peu plus haut que le vrai (≈ 3,5 m contre 3,32 m) et les nacelles un peu plus basses : les moteurs ont été légèrement réduits pour y tenir.</p>`
     }
   };
   const q = new URLSearchParams(location.search).get('avion');
@@ -3742,6 +4107,7 @@ if (matchMedia('(pointer: coarse)').matches) $('#hint').textContent = '1 doigt :
 const SKIN_FUS = ['fuselage', 'radome', 'karman', 'cone_arriere', 'rampe_cargo', 'porte_cargo'];
 const SKIN_WING = ['aile_G', 'aile_D', 'plan_horizontal', 'derive', 'sharklet_G', 'sharklet_D', 'canard_G', 'canard_D', 'moteur_int_G', 'moteur_int_D', 'moteur_ext_G', 'moteur_ext_D'];
 if (AV.skinWing) SKIN_WING.push(...AV.skinWing);
+if (AV.skinFus) SKIN_FUS.push(...AV.skinFus);
 const PAINTED = /^(fuselage|radome|karman|cone_arriere|derive|gouverne_|plan_horizontal|aile_|becs_|volets_|ailerons_|spoilers_|sharklet_|canard_|elevon_|volet_|aileron_|carenage_|rampe_|porte_cargo|moteur_(int|ext)_)/;
 const KEEP_MAT = /Palette|glass|translucent|black|charcoal|dimgray|tire|gold|lime|strobe|landinglight|firebrick/i;
 const SYS_COLOR = { Carburant: 0xff9f1a, Soutes: 0x6f8fc4, Atterrisseurs: 0x9aa4b2, Systèmes: 0x35d48a, Armement: 0xff5d6c, Électrique: 0xffd84a, Air: 0x3fd0ff, Oxygène: 0x8cff6b, Eau: 0x4c8dff, Aménagements: 0x5468b8, Cellule: 0xb9c4d6 };
@@ -3761,11 +4127,12 @@ const EXP = [
   [/^int_(soute_avant|soute_arriere|soute_vrac|baie_avionique|reservoir_eau|reservoir_eaux_usees)$/, [0, -1.6, 0]], [/^int_batteries$/, [0, -1.6, 1.5]], [/^int_oxygene_equipage$/, [0, -1.6, 2.6]],
   [/^int_reservoir_central$|^int_puits_train_principal$|^int_puits_train_avant$/, [0, -1, 0]], [/^int_packs_clim$/, [0, -2.4, 0]], [/^int_rat$/, [0, -2.2, -1.2]],
   [/^int_vanne_regulation$/, [0, 0, -1.5]], [/^int_apu$/, [2.5, 1, 0]], [/^int_fond_pressurisation$/, [1.2, 0, 0]]];
+if (AV.exp) EXP.unshift(...AV.exp);
 function explodeOff(name) { const sd = /_G(_\d+)?$/.test(name) ? 1 : /_D(_\d+)?$/.test(name) ? -1 : 0; for (const [re, [x, y, z]] of EXP) if (re.test(name)) return new THREE.Vector3(x, y, sd ? z * sd : (/^int_(batteries|oxygene)/.test(name) ? z : z)).multiplyScalar(AV.explodeK ?? 1); return new THREE.Vector3(); }
 const parts = {}, pickables = [];
 const keyOf = n => n.replace(/_(G|D)(_\d+)?$/, '');
 const state = { opFus: 0.22, opWing: 0.5, showInt: true, sysCol: false, livery: false, xray: true, mode: 'composants', hover: null, sel: null, dim: null, noTip: false,
-  engine: 'leap', explode: 0, clip: { axis: 'aucun', pos: 0, int: true }, ctl: { roll: 0, pitch: 0, yaw: 0, sb: 0, conf: 0, gear: 0, ramp: 0, spin: 1 } };
+  engine: 'leap', explode: 0, clip: { axis: 'aucun', pos: 0, int: true }, ctl: { roll: 0, pitch: 0, yaw: 0, sb: 0, conf: 0, gear: 0, ramp: 0, spin: 1, nose: 0 } };
 const ATT = { on: false, q: new THREE.Quaternion(), c: new THREE.Vector3(), off: new THREE.Vector3() };
 const clipPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
 
@@ -3923,9 +4290,30 @@ function applyControls() {
   if (AV.id === 'rafale') { const ro = 18 * c.roll; for (const s of ['int', 'ext']) { set('elevon_' + s + '_G', el * 0.8 + ro); set('elevon_' + s + '_D', el * 0.8 - ro); } set('canard_G', -0.6 * el); set('canard_D', -0.6 * el); }
   if (AV.id === 'a400m') { set('aileron_G', 25 * c.roll); set('aileron_D', -25 * c.roll); const fl = VOLETS_A400M[c.conf] ?? 0; set('volet_G', fl); set('volet_D', fl);
     set('rampe_cargo', 31 * c.ramp); set('porte_cargo', -24 * c.ramp); }
+  if (AV.id === 'concorde') { const ce = c.pitch > 0 ? -20 * c.pitch : -14 * c.pitch, cr = 15 * c.roll;
+    for (const s of ['interieur', 'median', 'exterieur']) { set('elevon_' + s + '_G', ce + cr); set('elevon_' + s + '_D', ce - cr); }
+    set('gouverne_direction_basse', 30 * c.yaw); set('gouverne_direction_haute', 30 * c.yaw); noseApply(); }
   if (!parts.train_avant?.hingeData) { set('train_avant', 0, new THREE.Vector3(0, 1.2 * c.gear, 0));
   for (const s of ['G', 'D']) set('train_principal_' + s, 90 * c.gear, new THREE.Vector3(0, -0.6 * c.gear, 0)); }
   applyLook();
+}
+// Nez basculant et visière du Concorde : [angle du nez en degrés, visière abaissée de 0 à 1]
+const NOSE_POS = [[0, 0], [0, 1], [5, 1], [12.5, 1]];
+const NOSE_TXT = ['croisière : relevé, visière levée', 'visière baissée, nez à 0°', 'roulage et décollage : 5°', 'atterrissage : 12,5°'];
+const noseCur = { a: 0, v: 0 }, _qn = new THREE.Quaternion();
+function noseApply() {
+  for (const n of ['nez_basculant', 'int_radar_meteo', 'visiere']) { const a = parts[n]?.anim; if (!a) continue;
+    a.ang = noseCur.a * Math.PI / 180; a.t.set(0, 0, 0);
+    if (n === 'visiere' && a.slide) a.t.copy(a.slide).multiplyScalar(noseCur.v).applyQuaternion(_qn.setFromAxisAngle(a.u, a.ang)); }
+}
+function noseTick(dt) {
+  const [ta, tv] = NOSE_POS[state.ctl.nose | 0] ?? NOSE_POS[0];
+  let ga = ta, gv = tv;
+  if (tv > noseCur.v + 1e-4) ga = noseCur.a;        // on abaisse la visière avant de basculer le nez
+  if (ta < noseCur.a - 1e-4) gv = noseCur.v;        // on relève le nez avant de remonter la visière
+  const step = (cur, goal, speed) => cur + Math.sign(goal - cur) * Math.min(Math.abs(goal - cur), RM ? 99 : dt * speed);
+  const na = step(noseCur.a, ga, 6), nv = step(noseCur.v, gv, 0.8);
+  if (na !== noseCur.a || nv !== noseCur.v) { noseCur.a = na; noseCur.v = nv; noseApply(); }
 }
 const _q = new THREE.Quaternion();
 const _q2 = new THREE.Quaternion();
@@ -4048,6 +4436,7 @@ modes.composants = {
       ${cs('roll', 'Roulis (manche)', -1, 1, .02, pct(c.roll))}${cs('pitch', 'Tangage (manche)', -1, 1, .02, pct(c.pitch))}${cs('yaw', 'Palonnier', -1, 1, .02, pct(c.yaw))}
       ${AV.id === 'a400m' ? cs('conf', 'Volets', 0, 3, 1, VOLETS_A400M[c.conf] + '°') + cs('ramp', 'Rampe et porte cargo', 0, 1, .01, c.ramp > .98 ? 'ouvertes' : c.ramp < .02 ? 'fermées' : pct(c.ramp)) + `<label class="switch"><input id="spin" type="checkbox" ${c.spin ? 'checked' : ''}> Hélices en rotation</label>` : ''}
       ${AV.id === 'a320' || AV.airliner ? cs('sb', 'Aérofreins', 0, 1, .02, pct(c.sb)) + cs('conf', 'Becs / volets', 0, CONF.length - 1, 1, confTxt()) + cs('gear', 'Train', 0, 1, .01, c.gear > .5 ? 'rentré' : 'sorti') : ''}
+      ${AV.id === 'concorde' ? cs('nose', 'Nez et visière', 0, 3, 1, NOSE_TXT[c.nose | 0]) + cs('gear', 'Train', 0, 1, .01, c.gear > .5 ? 'rentré' : 'sorti') : ''}
       ${AV.fans ? `<label class="switch"><input id="spin" type="checkbox" ${c.spin ? 'checked' : ''}> Soufflantes en rotation</label>` : ''}
       <button class="btn" id="ctlReset" style="margin-top:6px">Remettre au neutre</button>
       <div class="foot">${AV.ctlNote}</div>
@@ -4071,9 +4460,10 @@ modes.composants = {
     side.querySelectorAll('input[data-c]').forEach(i => i.oninput = () => { c[i.dataset.c] = +i.value;
       $('#v_roll').textContent = pct(c.roll); $('#v_pitch').textContent = pct(c.pitch); $('#v_yaw').textContent = pct(c.yaw); if ($('#v_sb')) $('#v_sb').textContent = pct(c.sb);
       if ($('#v_conf')) $('#v_conf').textContent = AV.id === 'a400m' ? VOLETS_A400M[c.conf] + '°' : confTxt(); if ($('#v_gear')) $('#v_gear').textContent = c.gear > .5 ? 'rentré' : 'sorti';
+      if ($('#v_nose')) $('#v_nose').textContent = NOSE_TXT[c.nose | 0];
       if ($('#v_ramp')) $('#v_ramp').textContent = c.ramp > .98 ? 'ouvertes' : c.ramp < .02 ? 'fermées' : pct(c.ramp); applyControls(); });
     if ($('#spin')) $('#spin').onchange = e => { c.spin = e.target.checked ? 1 : 0; };
-    $('#ctlReset').onclick = () => { Object.assign(c, { roll: 0, pitch: 0, yaw: 0, sb: 0, conf: 0, gear: 0, ramp: 0 }); applyControls(); modes.composants.enter(); };
+    $('#ctlReset').onclick = () => { Object.assign(c, { roll: 0, pitch: 0, yaw: 0, sb: 0, conf: 0, gear: 0, ramp: 0, nose: 0 }); applyControls(); modes.composants.enter(); };
     side.querySelectorAll('.item').forEach(el => el.onclick = () => { selectPart(el.dataset.part, true); closeDrawer(); });
     $('#credits').onclick = e => { e.preventDefault(); showCredits(); closeDrawer(); };
     const keys = [...new Set(Object.keys(parts).filter(n => parts[n].fiche).map(n => parts[n].key))];
@@ -4125,6 +4515,7 @@ function loop(t) {
     controls.target.lerpVectors(fly.a, fly.b, e); camera.position.lerpVectors(fly.pa, fly.pb, e); if (k >= 1) fly = null; }
   controls.update();
   for (const n in parts) { const p = parts[n]; if (Math.abs(p.scale - p.scaleT) > 1e-4) { p.scale += (p.scaleT - p.scale) * Math.min(1, dt * 12); p.pivot.scale.setScalar(p.scale); } placePart(p); }
+  if (AV.id === 'concorde') noseTick(dt);
   if (AV.fans) { if (state.ctl.spin && !RM) propAng += dt * 2 * Math.PI * 0.45; for (const n of AV.fans) { const p = parts[n]; if (p) p.pivot.quaternion.multiply(_qp.setFromAxisAngle(_ax, -propAng)); } }
   if (AV.id === 'a400m') { if (state.ctl.spin && !RM) propAng += dt * 2 * Math.PI * 0.6;
     for (const n in PROP_DIR) { const p = parts[n]; if (p) p.pivot.quaternion.multiply(_qp.setFromAxisAngle(_ax, PROP_DIR[n] * propAng)); } }
